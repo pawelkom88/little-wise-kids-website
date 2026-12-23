@@ -1,25 +1,17 @@
-# Auth.md & Agent Registration Metadata
+# Auth.md & Agent Access Information
 
-Welcome to Little Wise Kids. This document describes the registration and authentication workflow for AI Agents.
+Little Wise Kids (`https://littlewisekids.co.uk`) is a public, static informational website.
 
-## Agent Registration
+## No Authentication or Registration APIs
 
-AI agents can register and obtain OAuth 2.0 client credentials or token metadata to access protected resources and discovery endpoints.
+- This site does **not** expose OAuth 2.0 endpoints, client registration, token issuance, revocation, or claim verification APIs.
+- No API keys, certificates, or agent registration steps are required to read public pages.
 
-### 1. Authorization Server Metadata
-- **Authorization Server**: `/.well-known/oauth-authorization-server`
-- **Protected Resource**: `/.well-known/oauth-protected-resource`
-- **Supported Identity Types**: `x509`, `jwt`
-- **Supported Credential Types**: `client_credentials`, `bearer`
+## Public Content Access
 
-### 2. Registration Endpoint & Flow
-To request agent access credentials:
-1. Submit a registration request containing your agent's identity claim (`jwt` or `x509` certificate) to our registration endpoint:
-   `https://littlewisekids.co.uk/oauth/register`
-2. Include requested scopes (`read`).
-3. Upon validation, an agent `client_id` and token will be returned.
+All public site content is freely available as:
+- HTML pages (see `/sitemap-index.xml` and `/llms.txt`)
+- Markdown (`.md`) and Plain Text (`.txt`) mirrors generated at build time (e.g. `/index.md`, `/index.txt`)
 
-### 3. Revocation & Claim Management
-- **Token Revocation URL**: `https://littlewisekids.co.uk/oauth/revoke`
-- **Claim Verification URL**: `https://littlewisekids.co.uk/oauth/claim`
+For enquiries from families or partners, please use the contact page at `https://littlewisekids.co.uk/contact`.
 

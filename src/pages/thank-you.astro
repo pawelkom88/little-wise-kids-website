@@ -15,6 +15,7 @@ const seo: SeoConfig = {
   title: "Thank You | Little Wise Kids",
   description: "Thank you for contacting Little Wise Kids. Our childcare team will review your enquiry and respond as soon as possible.",
   canonicalPath: "omit",
+  robots: "noindex, nofollow",
 };
 ---
 
@@ -25,6 +26,8 @@ const seo: SeoConfig = {
         {thankYouPage.heroEyebrow && (
           <p class="thank-you-header__eyebrow">{thankYouPage.heroEyebrow}</p>
         )}
+
+        <h1 class="sr-only">Thank You for Your Enquiry</h1>
 
         <AnimatedThankYouLogo class="thank-you-header__logo" />
 
@@ -48,8 +51,8 @@ const seo: SeoConfig = {
           <PortableContent value={thankYouPage.nextStepsBody} />
 
           <div class="contact-success__actions">
-            <a class="contact-button contact-button--primary" href="/">
-              {thankYouPage.primaryCtaLabel}
+            <a class="contact-button contact-button--primary" href="/welcome-pack">
+              Download Welcome Pack
               <span aria-hidden="true">→</span>
             </a>
 
@@ -60,6 +63,13 @@ const seo: SeoConfig = {
               {thankYouPage.secondaryCtaLabel}
             </a>
           </div>
+
+          <p class="contact-field__hint">
+            Already offered a place? Send completed forms and contracts to{" "}
+            <a href="mailto:documents@littlewisekids.co.uk?subject=Completed%20Welcome%20Pack%20Documents">
+              documents@littlewisekids.co.uk
+            </a>.
+          </p>
         </div>
       </Container>
     </section>

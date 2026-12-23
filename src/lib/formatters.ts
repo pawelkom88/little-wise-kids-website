@@ -17,7 +17,7 @@ export function formatPhoneDisplay(e164: string): string {
   const cleaned = e164.replace(/\D/g, "");
   if (cleaned.startsWith("44") && cleaned.length >= 12) {
     const rest = cleaned.slice(2);
-    return `0${rest.slice(0, 4)} ${rest.slice(4, 7)} ${rest.slice(7)}`;
+    return `0${rest.slice(0, 4)}\u00a0${rest.slice(4, 7)}\u00a0${rest.slice(7)}`;
   }
   return e164;
 }

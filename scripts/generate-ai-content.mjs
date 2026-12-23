@@ -42,6 +42,8 @@ function htmlToPlainText(html) {
     .replace(/^-\s+/gm, '• ');
 }
 
+const SKIPPED_HTML_FILES = new Set(['admin.html', '404.html', 'thank-you.html']);
+
 function processDirectory(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
 
@@ -53,6 +55,9 @@ function processDirectory(dir) {
         processDirectory(fullPath);
       }
     } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      if (SKIPPED_HTML_FILES.has(entry.name)) {
+        continue;
+      }
       const htmlContent = fs.readFileSync(fullPath, 'utf-8');
       
       const mdContent = htmlToMarkdown(htmlContent);

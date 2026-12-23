@@ -446,14 +446,37 @@ export interface GalleryPhoto {
   displayOrder?: number;
 }
 
+export type PolicyCategory =
+  | "admissions"
+  | "health-safety"
+  | "safeguarding"
+  | "daily-care";
+
 export interface PolicyDocument {
   _id: string;
   title: string;
+  category?: PolicyCategory;
   shortDescription?: string;
-  fileUrl: string;
-  file: { asset: { _ref: string; _type: "reference" } };
+  content?: PortableTextBlock[];
+  fileUrl?: string;
+  fileSize?: number;
+  file?: { asset: { _ref: string; _type: "reference" } };
   displayOrder: number;
   lastReviewed: string;
+}
+
+export type WelcomePackGroup = "return-forms" | "guides";
+
+export interface WelcomePackDocument {
+  _id: string;
+  title: string;
+  group: WelcomePackGroup;
+  shortDescription?: string;
+  versionLabel?: string;
+  isOptional?: boolean;
+  fileUrl: string;
+  fileSize?: number;
+  displayOrder: number;
 }
 
 export interface BlogCategory {

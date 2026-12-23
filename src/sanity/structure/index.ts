@@ -105,13 +105,19 @@ export const deskStructure: StructureResolver = (S) =>
       S.documentTypeListItem("policyDocument")
         .title("Policies and Documents")
         .icon(BookIcon),
+      S.documentTypeListItem("welcomePackDocument")
+        .title("Welcome Pack Documents")
+        .icon(DocumentIcon),
 
       // Filter out singletons from the main list
       ...S.documentTypeListItems().filter(
         (listItem: import("sanity/structure").ListItemBuilder) =>
           !SINGLETON_TYPES.includes(listItem.getId() as string) &&
-          !["blogPost", "galleryPhoto", "policyDocument"].includes(
-            listItem.getId() as string
-          )
+          ![
+            "blogPost",
+            "galleryPhoto",
+            "policyDocument",
+            "welcomePackDocument",
+          ].includes(listItem.getId() as string)
       ),
     ]);

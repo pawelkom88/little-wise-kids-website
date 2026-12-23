@@ -14,6 +14,7 @@ export {
   getGalleryPhotos,
   getHomeGalleryPhotos,
   getPolicyDocuments,
+  getWelcomePackDocuments,
 } from "../lib/queries";
 
 export { urlFor } from "../lib/images";

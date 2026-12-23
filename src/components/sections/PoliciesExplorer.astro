@@ -1,0 +1,193 @@
+---
+import PortableContent from "../content/PortableContent.astro";
+import {
+  POLICY_CATEGORIES,
+  formatPolicyDate,
+  getCategoryMeta,
+  type PolicyItem,
+} from "../../data/policies";
+import { formatFileSize } from "../../data/welcomePack";
+import "./PoliciesExplorer.css";
+
+interface Props {
+  policies: PolicyItem[];
+  headingId?: string;
+  showHeading?: boolean;
+}
+
+const {
+  policies,
+  headingId = "policies-explorer-title",
+  showHeading = true,
+} = Astro.props;
+
+const activeCategories = POLICY_CATEGORIES.filter((cat) =>
+  policies.some((p) => p.category === cat.id)
+);
+---
+
+<section
+  class="pe-section"
+  aria-labelledby={headingId}
+  data-policies-explorer
+>
+  {
+    showHeading && (
+      <header class="pe-header">
+        <p class="pe-eyebrow">Clear &amp; Accessible</p>
+        <h2 id={headingId} class="pe-title">
+          Policies &amp; Procedures
+        </h2>
+        <p class="pe-lead">
+          Select a category to filter, then click any policy card to read the
+          key information inline or download the PDF copy.
+        </p>
+      </header>
+    )
+  }
+
+  <div
+    class="pe-tabs"
+    role="tablist"
+    aria-label="Filter policies by category"
+  >
+    <button
+      type="button"
+      class="pe-tab is-active"
+      role="tab"
+      aria-selected="true"
+      tabindex="0"
+      data-policy-filter="all"
+    >
+      All <span class="pe-tab__count">{policies.length}</span>
+    </button>
+    {
+      activeCategories.map((cat) => {
+        const count = policies.filter((p) => p.category === cat.id).length;
+        return (
+          <button
+            type="button"
+            class:list={["pe-tab", `pe-tab--${cat.tone}`]}
+            role="tab"
+            aria-selected="false"
+            tabindex="-1"
+            data-policy-filter={cat.id}
+          >
+            {cat.label} <span class="pe-tab__count">{count}</span>
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <div class="pe-grid" data-policy-grid>
+    {
+      policies.map((policy) => {
+        const cat = getCategoryMeta(policy.category);
+        const panelId = `policy-panel-${policy.id}`;
+        const triggerId = `policy-trigger-${policy.id}`;
+        const sizeLabel = formatFileSize(policy.fileSizeBytes);
+        const reviewedLabel = formatPolicyDate(policy.lastReviewed);
+        return (
+          <>
+            <button
+              type="button"
+              id={triggerId}
+              class:list={["pe-card", `pe-card--${cat.tone}`]}
+              aria-expanded="false"
+              aria-controls={panelId}
+              data-policy-card={policy.id}
+              data-category={policy.category}
+            >
+              <span class="pe-card__top">
+                <span class:list={["pe-pill", `pe-pill--${cat.tone}`]}>
+                  {cat.label}
+                </span>
+                {policy.fileUrl && (
+                  <span class="pe-card__pdf-tag">PDF</span>
+                )}
+              </span>
+              <span class="pe-card__title">{policy.title}</span>
+              <span class="pe-card__desc">{policy.shortDescription}</span>
+              <span class="pe-card__footer">
+                <span class="pe-card__action-label">Read policy</span>
+                <span class="pe-card__chevron" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </span>
+              </span>
+            </button>
+
+            <section
+              id={panelId}
+              class:list={["pe-panel", `pe-panel--${cat.tone}`]}
+              aria-labelledby={triggerId}
+              data-policy-panel={policy.id}
+              data-category={policy.category}
+              hidden
+            >
+              <header class="pe-panel__header">
+                <div>
+                  <p class="pe-panel__kicker">
+                    {cat.label}
+                    {(policy.reviewedLabel || reviewedLabel) &&
+                      ` · ${policy.reviewedLabel ?? `Reviewed ${reviewedLabel}`}`}
+                  </p>
+                  <h3 class="pe-panel__title">{policy.title}</h3>
+                </div>
+
+                <div class="pe-panel__controls">
+                  {policy.fileUrl && (
+                    <a
+                      class="pe-download-btn"
+                      href={policy.fileUrl}
+                      download
+                    >
+                      <span>Download PDF</span>
+                      {sizeLabel && <span class="pe-download-btn__meta">{sizeLabel}</span>}
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    class="pe-close-btn"
+                    aria-label={`Close ${policy.title}`}
+                    data-policy-close={policy.id}
+                  >
+                    Close ×
+                  </button>
+                </div>
+              </header>
+
+              <div class="pe-panel__prose">
+                {policy.portableContent && policy.portableContent.length > 0 ? (
+                  <PortableContent value={policy.portableContent} />
+                ) : policy.sections && policy.sections.length > 0 ? (
+                  policy.sections.map((section) => (
+                    <section class="pe-prose-block">
+                      {section.heading && <h4>{section.heading}</h4>}
+                      {section.paragraphs?.map((para) => (
+                        <p>{para}</p>
+                      ))}
+                      {section.bullets && section.bullets.length > 0 && (
+                        <ul>
+                          {section.bullets.map((bullet) => (
+                            <li>{bullet}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  ))
+                ) : (
+                  <p>{policy.shortDescription}</p>
+                )}
+              </div>
+            </section>
+          </>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script src="./PoliciesExplorer.ts"></script>

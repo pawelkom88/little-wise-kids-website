@@ -8,6 +8,7 @@ export const GET: APIRoute = async (context) => {
     title: 'Little Wise Kids Blog',
     description: 'Childcare news, early years guidance, parenting ideas, nutrition advice and community updates from Little Wise Kids in Bristol BS5.',
     site: context.site ?? 'https://littlewisekids.co.uk',
+    trailingSlash: false,
     items: posts.map((post) => ({
       title: post.title,
       pubDate: new Date(post.publishedAt),

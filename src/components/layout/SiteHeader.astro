@@ -32,17 +32,44 @@ const { businessDetails } = Astro.props;
 
     <nav class="site-nav" aria-label="Primary navigation">
       {
-        navItems.map((item) => (
-          <a
-            class="site-nav__link"
-            href={item.href}
-            aria-label={item.label}
-            data-nav-link
-          >
-            <Icon name={item.icon} size={27} />
-            <span>{item.label}</span>
-          </a>
-        ))
+        navItems.map((item) =>
+          item.children && item.children.length > 0 ? (
+            <div class="site-nav__group">
+              <a
+                class="site-nav__link site-nav__link--has-menu"
+                href={item.href}
+                aria-label={item.label}
+                aria-haspopup="true"
+                aria-expanded="false"
+                data-nav-link
+              >
+                <Icon name={item.icon} size={27} />
+                <span>{item.label}</span>
+              </a>
+
+              <ul class="site-nav__dropdown" aria-label={`${item.label} pages`}>
+                {item.children.map((child) => (
+                  <li>
+                    <a class="site-nav__dropdown-link" href={child.href}>
+                      <strong>{child.label}</strong>
+                      {child.description && <small>{child.description}</small>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <a
+              class="site-nav__link"
+              href={item.href}
+              aria-label={item.label}
+              data-nav-link
+            >
+              <Icon name={item.icon} size={27} />
+              <span>{item.label}</span>
+            </a>
+          )
+        )
       }
     </nav>
 
@@ -62,6 +89,7 @@ const { businessDetails } = Astro.props;
       class="mobile-menu-panel"
       id="mobile-menu"
       aria-hidden="true"
+      inert
       data-mobile-panel
     >
       <div class="mobile-menu-panel__surface" aria-hidden="true"></div>
@@ -95,6 +123,17 @@ const { businessDetails } = Astro.props;
                     <path d="m3 3 13 14L3 31" />
                   </svg>
                 </a>
+                {item.children && item.children.length > 0 && (
+                  <ul class="mobile-subnav">
+                    {item.children.map((child) => (
+                      <li>
+                        <a class="mobile-subnav__link" href={child.href}>
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))
           }

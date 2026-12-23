@@ -1,0 +1,73 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Container from "../components/layout/Container.astro";
+import SubpageHero from "../components/layout/SubpageHero.astro";
+import PoliciesExplorer from "../components/sections/PoliciesExplorer.astro";
+import { getBusinessDetails, getPolicyDocuments } from "../utils/sanity";
+import { mergePolicyItems } from "../data/policies";
+import { DOCUMENTS_EMAIL, DOCUMENTS_MAILTO } from "../data/welcomePack";
+import type { SeoConfig } from "../lib/seo/types";
+import heroBg from "../assets/images/littlewisekids-outdoor-hero-image.webp";
+import "./policies-procedures.css";
+
+const businessDetails = await getBusinessDetails();
+const sanityPolicies = await getPolicyDocuments().catch(() => []);
+const policies = mergePolicyItems(sanityPolicies);
+
+const seo: SeoConfig = {
+  title: "Policies & Procedures | Little Wise Kids Bristol",
+  description:
+    "Read and download Little Wise Kids policies, including Admissions, Outings, Safe Sleep, Medical Emergencies, Safeguarding and NHS guidance.",
+  canonicalPath: "/policies-procedures",
+};
+---
+
+<BaseLayout seo={seo} businessDetails={businessDetails}>
+  <article class="policies-page">
+    <SubpageHero
+      id="policies-page-title"
+      eyebrow="Transparent & Ofsted-Ready"
+      tone="green"
+      titleLineOne="Policies"
+      titleLineTwo="& Procedures"
+      bgImage={heroBg}
+    >
+      <p>
+        Our policies are written to keep every child safe, happy and supported.
+        Filter by topic below, click any card to read the policy inline, or
+        download a printable PDF copy.
+      </p>
+    </SubpageHero>
+
+    <div class="policies-body">
+      <Container size="wide">
+        <div class="policies-stack">
+          <PoliciesExplorer policies={policies} />
+
+          <aside class="policies-callout">
+            <div>
+              <p class="policies-callout__eyebrow">
+                Onboarding &amp; Forms
+              </p>
+              <h2 class="policies-callout__title">
+                Need the Welcome Pack or registration forms?
+              </h2>
+              <p class="policies-callout__copy">
+                Download the complete Welcome Pack and return completed forms to{" "}
+                <a class="policies-callout__link" href={DOCUMENTS_MAILTO}>
+                  {DOCUMENTS_EMAIL}
+                </a>.
+              </p>
+            </div>
+
+            <a class="policies-callout__cta" href="/welcome-pack">
+              Go to Welcome Pack →
+            </a>
+          </aside>
+        </div>
+      </Container>
+    </div>
+  </article>
+</BaseLayout>

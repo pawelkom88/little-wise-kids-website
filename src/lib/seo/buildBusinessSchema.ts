@@ -1,7 +1,11 @@
 import type { BusinessDetails } from "../types";
+import { safeExternalUrl } from "../urls.mjs";
 
 export function buildBusinessSchema(businessDetails: BusinessDetails, siteUrl: string) {
   const url = siteUrl.replace(/\/$/, "");
+  const ofstedUrn = businessDetails.ofstedUrn?.trim();
+  const hasValidOfstedUrn =
+    Boolean(ofstedUrn) && !/add later|tbd|todo|placeholder/i.test(ofstedUrn!);
   return {
     "@type": "ChildCare",
     "@id": `${url}/#childcare`,
@@ -48,13 +52,13 @@ export function buildBusinessSchema(businessDetails: BusinessDetails, siteUrl: s
     "sameAs": [
       businessDetails.social?.facebookUrl,
       businessDetails.social?.instagramUrl,
-      businessDetails.ofstedRecordUrl
+      safeExternalUrl(businessDetails.ofstedRecordUrl)
     ].filter(Boolean),
-    ...(businessDetails.ofstedUrn ? {
+    ...(hasValidOfstedUrn ? {
       "identifier": {
         "@type": "PropertyValue",
         "name": "Ofsted URN",
-        "value": businessDetails.ofstedUrn
+        "value": ofstedUrn
       }
     } : {}),
     ...(businessDetails.address?.mapUrl ? { "hasMap": businessDetails.address.mapUrl } : {}),

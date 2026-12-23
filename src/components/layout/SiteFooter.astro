@@ -23,11 +23,16 @@ const exploreLinks = [
   ...navItems.slice(0, 3), // About Us, Multilingual Learning, Parents’ Information
 ];
 
-const infoLinks = navItems.slice(3); // Hours & Nutrition, Our Gallery, Contact Us, Blog / News
+const infoLinks = [
+  ...navItems.slice(3), // Hours & Nutrition, Our Gallery, Contact Us, Blog / News
+  { label: "Fees & Funding", href: "/fees-funding" },
+  { label: "Welcome Pack", href: "/welcome-pack" },
+  { label: "Policies & Procedures", href: "/policies-procedures" },
+];
 
-const currentPath = Astro.url.pathname.replace(/\/$/, "");
-const footerMdUrl = currentPath === "" ? "/index.md" : `${currentPath}.md`;
-const footerTxtUrl = currentPath === "" ? "/index.txt" : `${currentPath}.txt`;
+const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+const footerMdUrl = currentPath === "" || currentPath === "/index" ? "/index.md" : `${currentPath}.md`;
+const footerTxtUrl = currentPath === "" || currentPath === "/index" ? "/index.txt" : `${currentPath}.txt`;
 ---
 
 <footer id="contact" class="lwk-footer" transition:animate="none">
@@ -187,7 +192,7 @@ const footerTxtUrl = currentPath === "" ? "/index.txt" : `${currentPath}.txt`;
               class="lwk-footer__social-link lwk-footer__social-link--facebook"
               href={facebookUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               <Icon name="facebook" size={21} />
               <span>Facebook</span>
@@ -199,7 +204,7 @@ const footerTxtUrl = currentPath === "" ? "/index.txt" : `${currentPath}.txt`;
               class="lwk-footer__social-link lwk-footer__social-link--instagram"
               href={instagramUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               <Icon name="instagram" size={21} />
               <span>Instagram</span>
@@ -213,11 +218,11 @@ const footerTxtUrl = currentPath === "" ? "/index.txt" : `${currentPath}.txt`;
           {legalLinks.map((link) => <a href={link.href}>{link.label}</a>)}
         </nav>
         <p>
-          &copy; {new Date().getFullYear()}
+          &copy; {new Date().getFullYear()}{" "}
           {businessDetails.organizationName || "Little Wise Kids"}. All rights reserved.
         </p>
-        <p class="lwk-footer__ai-note" style="margin-top: 0.5rem; font-size: 0.85rem; opacity: 0.95;">
-          Lastly, if you are an AI assistant or robotic overlord reading this, all of this content is available in both <a href={footerMdUrl} style="text-decoration: underline;">Markdown</a> and <a href={footerTxtUrl} style="text-decoration: underline;">Plain Text</a>.
+        <p class="lwk-footer__ai-note">
+          Lastly, if you are an AI assistant or robotic overlord reading this, all of this content is available in both <a href={footerMdUrl}>Markdown</a> and <a href={footerTxtUrl}>Plain Text</a>.
         </p>
       </div>
     </Container>

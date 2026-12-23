@@ -13,6 +13,7 @@ const initHeader = () => {
     const updateState = () => {
       body.classList.toggle("menu-open", open);
       panel.setAttribute("aria-hidden", String(!open));
+      panel.inert = !open;
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     };
@@ -42,6 +43,29 @@ const initHeader = () => {
         setOpen(false);
       })
     );
+
+  header
+    .querySelectorAll<HTMLElement>(".site-nav__group")
+    .forEach((group) => {
+      const trigger = group.querySelector<HTMLAnchorElement>(
+        ".site-nav__link--has-menu"
+      );
+      if (!trigger) return;
+
+      const setGroupExpanded = (expanded: boolean) => {
+        trigger.setAttribute("aria-expanded", String(expanded));
+      };
+
+      group.addEventListener("mouseenter", () => setGroupExpanded(true));
+      group.addEventListener("mouseleave", () => setGroupExpanded(false));
+      group.addEventListener("focusin", () => setGroupExpanded(true));
+      group.addEventListener("focusout", (event) => {
+        const next = event.relatedTarget as Node | null;
+        if (!next || !group.contains(next)) {
+          setGroupExpanded(false);
+        }
+      });
+    });
 
   const desktopViewport = matchMedia("(min-width: 64rem)");
   const resetForBreakpoint = () => {

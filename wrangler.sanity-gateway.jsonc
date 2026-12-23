@@ -7,7 +7,7 @@
   "vars": {
     "EXPECTED_SANITY_PROJECT_ID": "c10vla3h",
     "EXPECTED_SANITY_DATASET": "production",
-    "ALLOWED_DOCUMENT_TYPES": "businessDetails,homePage,aboutPage,multilingualPage,hoursNutritionPage,parentsPage,galleryPage,contactPage,thankYouPage,blogPage,blogPost,galleryPhoto,policyDocument",
+    "ALLOWED_DOCUMENT_TYPES": "businessDetails,homePage,aboutPage,multilingualPage,hoursNutritionPage,parentsPage,galleryPage,contactPage,thankYouPage,blogPage,blogPost,galleryPhoto,policyDocument,welcomePackDocument",
     "GITHUB_REPOSITORY": "pawelkom88/little-wise-kids-website"
   },
   "durable_objects": {

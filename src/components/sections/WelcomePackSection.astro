@@ -1,0 +1,267 @@
+---
+import Icon from "../icons/Icon.astro";
+import {
+  DOCUMENTS_EMAIL,
+  DOCUMENTS_MAILTO,
+  WELCOME_PACK_ZIP_SIZE,
+  WELCOME_PACK_ZIP_URL,
+  formatFileSize,
+  type WelcomePackItem,
+} from "../../data/welcomePack";
+import "./WelcomePackSection.css";
+
+interface Props {
+  items: WelcomePackItem[];
+  compact?: boolean;
+  headingId?: string;
+}
+
+const {
+  items,
+  compact = false,
+  headingId = "welcome-pack-heading",
+} = Astro.props;
+
+const returnForms = items.filter((item) => item.group === "return-forms");
+const guides = items.filter((item) => item.group === "guides");
+---
+
+<section
+  id="welcome-pack"
+  class:list={["wp-section", compact && "wp-section--compact"]}
+  aria-labelledby={headingId}
+>
+  <div class="wp-hero-card">
+    <div class="wp-hero-card__copy">
+      <p class="wp-eyebrow">Family Onboarding</p>
+      <h2 id={headingId} class="wp-title">
+        Welcome Pack &amp; Starting Forms
+      </h2>
+      <p class="wp-lead">
+        Everything prospective and newly enrolled families need in one place —
+        download the full pack or grab individual forms and guides below.
+      </p>
+
+      <div class="wp-hero-card__actions">
+        <a
+          class="wp-btn wp-btn--primary"
+          href={WELCOME_PACK_ZIP_URL}
+          download="little-wise-kids-welcome-pack.zip"
+        >
+          <span>Download Complete Pack (.zip)</span>
+          <span class="wp-btn__meta">{WELCOME_PACK_ZIP_SIZE}</span>
+        </a>
+        <a class="wp-btn wp-btn--ghost" href="#wp-forms-to-return">
+          Jump to forms to return ↓
+        </a>
+      </div>
+    </div>
+
+    <ol class="wp-steps" aria-label="Three simple onboarding steps">
+      <li class="wp-step">
+        <span class="wp-step__num" aria-hidden="true">01</span>
+        <div>
+          <strong>Download</strong>
+          <span>Grab the full pack or only the PDFs you need.</span>
+        </div>
+      </li>
+      <li class="wp-step">
+        <span class="wp-step__num" aria-hidden="true">02</span>
+        <div>
+          <strong>Complete &amp; Sign</strong>
+          <span>Fill in the {returnForms.length} onboarding forms.</span>
+        </div>
+      </li>
+      <li class="wp-step">
+        <span class="wp-step__num" aria-hidden="true">03</span>
+        <div>
+          <strong>Email Back</strong>
+          <span>Return documents to our dedicated inbox.</span>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <section class="wp-return-card" aria-labelledby="wp-return-title">
+    <div class="wp-return-card__icon" aria-hidden="true">
+      <Icon name="mail" size={28} />
+    </div>
+
+    <div class="wp-return-card__body">
+      <p class="wp-eyebrow wp-eyebrow--purple">Return Completed Documents</p>
+      <h3 id="wp-return-title" class="wp-return-card__title">
+        <a href={DOCUMENTS_MAILTO}>{DOCUMENTS_EMAIL}</a>
+      </h3>
+      <p class="wp-return-card__note">
+        Please send signed contracts, registration forms, permission sheets and
+        care plans directly here — not through the general contact form.
+      </p>
+    </div>
+
+    <div class="wp-return-card__actions">
+      <a class="wp-btn wp-btn--purple" href={DOCUMENTS_MAILTO}>
+        Open in Email App
+      </a>
+      <button
+        type="button"
+        class="wp-btn wp-btn--outline wp-copy-btn"
+        data-copy-email={DOCUMENTS_EMAIL}
+      >
+        <span class="wp-copy-btn__state wp-copy-btn__state--default">
+          Copy Email
+        </span>
+        <span
+          class="wp-copy-btn__state wp-copy-btn__state--copied"
+          aria-hidden="true"
+        >
+          ✓ Copied!
+        </span>
+      </button>
+      <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+    </div>
+  </section>
+
+  <div id="wp-forms-to-return" class="wp-group">
+    <header class="wp-group__header">
+      <div>
+        <span class="wp-badge wp-badge--purple">Action Required</span>
+        <h3 class="wp-group__title">Forms to Complete &amp; Return</h3>
+      </div>
+      <p class="wp-group__sub">
+        Please complete, sign and email these forms back to{" "}
+        <a href={DOCUMENTS_MAILTO}>{DOCUMENTS_EMAIL}</a> before your child’s start
+        date.
+      </p>
+    </header>
+
+    <div class="wp-grid">
+      {
+        returnForms.map((item) => {
+          const sizeLabel = formatFileSize(item.fileSizeBytes);
+          return (
+            <article class="wp-doc-card wp-doc-card--purple">
+              <div class="wp-doc-card__top">
+                <div class="wp-doc-card__badges">
+                  <span class="wp-badge wp-badge--purple">
+                    {item.isOptional ? "Optional" : "Required"}
+                  </span>
+                  {item.versionLabel && (
+                    <span class="wp-badge wp-badge--neutral">
+                      {item.versionLabel}
+                    </span>
+                  )}
+                </div>
+                <span class="wp-doc-card__meta">
+                  PDF{sizeLabel ? ` · ${sizeLabel}` : ""}
+                </span>
+              </div>
+
+              <h4 class="wp-doc-card__title">{item.title}</h4>
+              <p class="wp-doc-card__desc">{item.shortDescription}</p>
+
+              <div class="wp-doc-card__actions">
+                <a
+                  class="wp-btn wp-btn--small wp-btn--primary"
+                  href={item.fileUrl}
+                  download
+                >
+                  Download PDF
+                </a>
+                <a
+                  class="wp-btn wp-btn--small wp-btn--ghost"
+                  href={item.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Preview ↗
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <div id="wp-guides" class="wp-group">
+    <header class="wp-group__header">
+      <div>
+        <span class="wp-badge wp-badge--blue">Read First</span>
+        <h3 class="wp-group__title">Essential Guides for Families</h3>
+      </div>
+      <p class="wp-group__sub">
+        Keep these handy guides for settling in, daily rhythms and nursery life.
+      </p>
+    </header>
+
+    <div class="wp-grid">
+      {
+        guides.map((item) => {
+          const sizeLabel = formatFileSize(item.fileSizeBytes);
+          return (
+            <article class="wp-doc-card wp-doc-card--blue">
+              <div class="wp-doc-card__top">
+                <div class="wp-doc-card__badges">
+                  <span class="wp-badge wp-badge--blue">Guide</span>
+                  {item.versionLabel && (
+                    <span class="wp-badge wp-badge--neutral">
+                      {item.versionLabel}
+                    </span>
+                  )}
+                </div>
+                <span class="wp-doc-card__meta">
+                  PDF{sizeLabel ? ` · ${sizeLabel}` : ""}
+                </span>
+              </div>
+
+              <h4 class="wp-doc-card__title">{item.title}</h4>
+              <p class="wp-doc-card__desc">{item.shortDescription}</p>
+              {item.isLargeFile && (
+                <p class="wp-doc-card__hint">
+                  Large download ({sizeLabel}) — Wi-Fi recommended on mobile.
+                </p>
+              )}
+
+              <div class="wp-doc-card__actions">
+                <a
+                  class="wp-btn wp-btn--small wp-btn--primary"
+                  href={item.fileUrl}
+                  download
+                >
+                  Download PDF
+                </a>
+                <a
+                  class="wp-btn wp-btn--small wp-btn--ghost"
+                  href={item.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Preview ↗
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <div class="wp-policies-banner">
+    <div>
+      <p class="wp-eyebrow wp-eyebrow--green">Key Nursery Policies</p>
+      <h3 class="wp-policies-banner__title">
+        Looking for our Policies &amp; Procedures?
+      </h3>
+      <p class="wp-policies-banner__desc">
+        Browse Admissions, Outings, Safe Sleep, Medical Emergencies,
+        Safeguarding Contacts and NHS illness guidance in our interactive,
+        easy-to-read library.
+      </p>
+    </div>
+    <a class="wp-btn wp-btn--green" href="/policies-procedures">
+      Explore Policies &amp; Procedures →
+    </a>
+  </div>
+</section>
+
+<script src="./WelcomePackSection.ts"></script>

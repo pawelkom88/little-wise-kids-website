@@ -292,6 +292,16 @@
   font-size: inherit;
 }
 
+.lwk-footer__ai-note {
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-small);
+  opacity: 0.95;
+}
+
+.lwk-footer__ai-note a {
+  text-decoration: underline;
+}
+
 .lwk-footer__legal {
   display: flex;
   flex-wrap: wrap;

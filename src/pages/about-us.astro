@@ -16,7 +16,6 @@ import heroBg from "../assets/images/littlewisekids-outdoor-hero-image.webp";
 import heroVideoMp4 from "../assets/videos/littlewisekids-hero-mobile.mp4?url";
 import heroVideoWebm from "../assets/videos/littlewisekids-hero-mobile.webm?url";
 import "../components/media/VideoModal.css";
-import iconQuote from "../assets/images/icon-quote.png";
 import iconPlay from "../assets/images/icon-play.png";
 import iconRhythm from "../assets/images/icon-rhythm.png";
 import iconOutdoor from "../assets/images/icon-outdoor.png";
@@ -43,7 +42,6 @@ const posterUrl = aboutPage.leadershipImage?.asset?._ref
   : "/images/littlewisekids-hero-poster.jpg";
 
 const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, "") : "https://littlewisekids.co.uk";
-const canonicalUrl = `${siteUrl}/about-us`;
 const seoTitle = `${aboutPage.heroTitleLineOne || "Child-Led Childcare"} ${aboutPage.heroTitleLineTwo || "in Easton"} | Little Wise Kids`;
 const seoDescription = `Meet Lukeba and the team behind Little Wise Kids, a calm, home-from-home childcare setting in ${businessDetails.address?.shortLocation || "Easton, Bristol BS5"}, focused on child-led play.`;
 

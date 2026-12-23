@@ -13,6 +13,7 @@ import type {
   BlogPost,
   GalleryPhoto,
   PolicyDocument,
+  WelcomePackDocument,
 } from "./types";
 
 function assertSingleton<T>(result: T | null, name: string): T {
@@ -202,11 +203,14 @@ export async function getHomeGalleryPhotos(): Promise<GalleryPhoto[]> {
   return await sanityClient.fetch<GalleryPhoto[]>(homeGalleryPhotosQuery);
 }
 
-export const policyDocumentsQuery = `*[_type == "policyDocument" && defined(file.asset._ref)] | order(displayOrder asc) {
+export const policyDocumentsQuery = `*[_type == "policyDocument"] | order(displayOrder asc) {
   _id,
   title,
+  category,
   shortDescription,
+  content,
   "fileUrl": file.asset->url,
+  "fileSize": file.asset->size,
   displayOrder,
   lastReviewed,
   file
@@ -214,4 +218,24 @@ export const policyDocumentsQuery = `*[_type == "policyDocument" && defined(file
 
 export async function getPolicyDocuments(): Promise<PolicyDocument[]> {
   return await sanityClient.fetch<PolicyDocument[]>(policyDocumentsQuery);
+}
+
+export const welcomePackDocumentsQuery = `*[_type == "welcomePackDocument" && defined(file.asset._ref)] | order(displayOrder asc) {
+  _id,
+  title,
+  group,
+  shortDescription,
+  versionLabel,
+  isOptional,
+  "fileUrl": file.asset->url,
+  "fileSize": file.asset->size,
+  displayOrder
+}`;
+
+export async function getWelcomePackDocuments(): Promise<
+  WelcomePackDocument[]
+> {
+  return await sanityClient.fetch<WelcomePackDocument[]>(
+    welcomePackDocumentsQuery
+  );
 }

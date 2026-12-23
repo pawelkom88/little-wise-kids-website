@@ -5,7 +5,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
 import PortableContent from "../components/content/PortableContent.astro";
 import { getContactPage, getBusinessDetails } from "../lib/queries";
-import { formatTimeRange, formatPhoneDisplay, formatPhoneHref } from "../lib/formatters";
+import { formatPhoneDisplay, formatPhoneHref } from "../lib/formatters";
 import LocationGuide from "../components/contact/LocationGuide.astro";
 import heroBg from "../assets/images/littlewisekids-outdoor-hero-image.webp";
 import "./contact.css";
@@ -293,7 +293,7 @@ const nextSteps = [
                     id="contact-child-name"
                     name="child_name"
                     type="text"
-                    autocomplete="name"
+                    autocomplete="off"
                     maxlength="80"
                     placeholder="Your child’s name"
                     data-validate
@@ -455,7 +455,12 @@ const nextSteps = [
 
                   <p id="contact-message-hint" class="contact-field__hint">
                     Please do not include confidential medical documents or
-                    other highly sensitive information.
+                    other highly sensitive information. Returning completed{" "}
+                    <a href="/welcome-pack">Welcome Pack forms</a>? Email them
+                    directly to{" "}
+                    <a href="mailto:documents@littlewisekids.co.uk?subject=Completed%20Welcome%20Pack%20Documents">
+                      documents@littlewisekids.co.uk
+                    </a>.
                   </p>
 
                   <p
@@ -497,7 +502,7 @@ const nextSteps = [
                     <label for="contact-consent">
                       I consent to Little Wise Kids using my information to
                       respond to this enquiry. Read our {" "}
-                      <a href="/parents-information#policies">
+                      <a href="/policies-procedures">
                         Privacy Policy
                       </a>.
                     </label>

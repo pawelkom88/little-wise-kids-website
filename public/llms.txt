@@ -7,9 +7,13 @@
 - [About Us](https://littlewisekids.co.uk/about-us): Learn about our ethos, team, and approach to childcare.
 - [Parents Information](https://littlewisekids.co.uk/parents-information): Details on settling in, policies, and what children need.
 - [Hours & Nutrition](https://littlewisekids.co.uk/hours-nutrition): Operating hours, daily routines, and healthy meal options.
-- [Multilingual Learning](https://littlewisekids.co.uk/multilingual-learning): Information on our English & Portuguese language learning programs.
+- [Multilingual Learning](https://littlewisekids.co.uk/multilingual-learning): Information on our English & Portuguese language learning programmes.
 - [Our Gallery](https://littlewisekids.co.uk/our-gallery): Photo gallery of our indoor and outdoor facilities.
 - [Contact Us](https://littlewisekids.co.uk/contact): Get in touch to schedule a visit or ask questions.
+- [Fees & Funding](https://littlewisekids.co.uk/fees-funding): Nursery fee structure and government-funded childcare hours.
+- [Welcome Pack](https://littlewisekids.co.uk/welcome-pack): Welcome pack, registration forms, childcare contract and parent guides.
+- [Policies & Procedures](https://littlewisekids.co.uk/policies-procedures): Setting policies including safeguarding, privacy and complaints.
+- [Blog](https://littlewisekids.co.uk/blog): Early years news, parenting ideas, nutrition advice and community updates.
 
 ## Core Pages & Resources (Markdown)
 - [Home Page (Markdown)](https://littlewisekids.co.uk/index.md)
@@ -19,6 +23,10 @@
 - [Multilingual Learning (Markdown)](https://littlewisekids.co.uk/multilingual-learning.md)
 - [Our Gallery (Markdown)](https://littlewisekids.co.uk/our-gallery.md)
 - [Contact Us (Markdown)](https://littlewisekids.co.uk/contact.md)
+- [Fees & Funding (Markdown)](https://littlewisekids.co.uk/fees-funding.md)
+- [Welcome Pack (Markdown)](https://littlewisekids.co.uk/welcome-pack.md)
+- [Policies & Procedures (Markdown)](https://littlewisekids.co.uk/policies-procedures.md)
+- [Blog (Markdown)](https://littlewisekids.co.uk/blog.md)
 
 ## Core Pages & Resources (Plain Text Versions)
 - [Home Page (Plain Text)](https://littlewisekids.co.uk/index.txt)
@@ -28,6 +36,10 @@
 - [Multilingual Learning (Plain Text)](https://littlewisekids.co.uk/multilingual-learning.txt)
 - [Our Gallery (Plain Text)](https://littlewisekids.co.uk/our-gallery.txt)
 - [Contact Us (Plain Text)](https://littlewisekids.co.uk/contact.txt)
+- [Fees & Funding (Plain Text)](https://littlewisekids.co.uk/fees-funding.txt)
+- [Welcome Pack (Plain Text)](https://littlewisekids.co.uk/welcome-pack.txt)
+- [Policies & Procedures (Plain Text)](https://littlewisekids.co.uk/policies-procedures.txt)
+- [Blog (Plain Text)](https://littlewisekids.co.uk/blog.txt)
 
 ## Agent Resources & API Discovery
 - [API Catalog](https://littlewisekids.co.uk/.well-known/api-catalog): Automated API discovery catalog.

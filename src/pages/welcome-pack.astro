@@ -1,0 +1,56 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Container from "../components/layout/Container.astro";
+import SubpageHero from "../components/layout/SubpageHero.astro";
+import WelcomePackSection from "../components/sections/WelcomePackSection.astro";
+import { getBusinessDetails, getWelcomePackDocuments } from "../utils/sanity";
+import {
+  DOCUMENTS_EMAIL,
+  DOCUMENTS_MAILTO,
+  mergeWelcomePackItems,
+} from "../data/welcomePack";
+import type { SeoConfig } from "../lib/seo/types";
+import heroBg from "../assets/images/littlewisekids-outdoor-hero-image.webp";
+import "./welcome-pack.css";
+
+const businessDetails = await getBusinessDetails();
+const sanityWelcomeDocs = await getWelcomePackDocuments().catch(() => []);
+const welcomePackItems = mergeWelcomePackItems(sanityWelcomeDocs);
+
+const seo: SeoConfig = {
+  title: "Welcome Pack & Starting Forms | Little Wise Kids",
+  description:
+    "Download the Little Wise Kids Welcome Pack, contract, registration forms and guides. Return completed forms to documents@littlewisekids.co.uk.",
+  canonicalPath: "/welcome-pack",
+};
+---
+
+<BaseLayout seo={seo} businessDetails={businessDetails}>
+  <article class="welcome-pack-page">
+    <SubpageHero
+      id="welcome-pack-title"
+      eyebrow="New & Prospective Families"
+      tone="purple"
+      titleLineOne="Welcome Pack"
+      titleLineTwo="& Starting Forms"
+      bgImage={heroBg}
+    >
+      <p>
+        Everything you need to prepare for your child’s start at Little Wise
+        Kids — download the complete pack or pick individual forms and guides
+        below, then email completed documents to{" "}
+        <a href={DOCUMENTS_MAILTO}>
+          {DOCUMENTS_EMAIL}
+        </a>.
+      </p>
+    </SubpageHero>
+
+    <div class="welcome-pack-body">
+      <Container size="wide">
+        <WelcomePackSection items={welcomePackItems} />
+      </Container>
+    </div>
+  </article>
+</BaseLayout>
