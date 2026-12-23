@@ -40,6 +40,7 @@ const schemaGraph = [businessSchema, ...pageSchema, ...(seo.schemas || [])];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ClientRouter />
     <SeoHead seo={seo} businessDetails={businessDetails} />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
     <JsonLd data={schemaGraph} />
     <link
       rel="preload"

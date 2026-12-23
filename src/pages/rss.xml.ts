@@ -2,6 +2,8 @@ import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { getBlogPosts } from '../utils/sanity';
 
+export const prerender = true;
+
 export const GET: APIRoute = async (context) => {
   const posts = await getBlogPosts();
   return rss({

@@ -42,6 +42,7 @@
 - [Blog (Plain Text)](https://littlewisekids.co.uk/blog.txt)
 
 ## Agent Resources & API Discovery
+- [AI Catalog (ARD)](https://littlewisekids.co.uk/.well-known/ai-catalog.json): Agentic Resource Discovery capability manifest.
 - [API Catalog](https://littlewisekids.co.uk/.well-known/api-catalog): Automated API discovery catalog.
 - [MCP Server Card](https://littlewisekids.co.uk/.well-known/mcp/server-card.json): Model Context Protocol server configuration.
 - [Agent Skills](https://littlewisekids.co.uk/.well-known/agent-skills/index.json): Index of supported agent skills.

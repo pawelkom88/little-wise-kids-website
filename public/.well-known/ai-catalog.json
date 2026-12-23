@@ -1,0 +1,43 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Little Wise Kids",
+    "identifier": "did:web:littlewisekids.co.uk"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:littlewisekids.co.uk:childcare-info:skill",
+      "displayName": "Little Wise Kids Childcare Information Skill",
+      "type": "text/markdown",
+      "url": "https://littlewisekids.co.uk/.well-known/agent-skills/childcare-info/SKILL.md",
+      "representativeQueries": [
+        "What are Little Wise Kids opening hours and fees in Bristol?",
+        "Does Little Wise Kids offer bilingual English and Portuguese childcare?",
+        "How do I book a visit or get the welcome pack for Little Wise Kids?",
+        "What government-funded childcare hours are accepted at Little Wise Kids?"
+      ]
+    },
+    {
+      "identifier": "urn:air:littlewisekids.co.uk:webmcp:mcp",
+      "displayName": "Little Wise Kids WebMCP Server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://littlewisekids.co.uk/.well-known/mcp/server-card.json",
+      "representativeQueries": [
+        "Get business information about Little Wise Kids nursery in Easton, Bristol",
+        "Connect to the Little Wise Kids MCP server",
+        "Query Little Wise Kids tools via WebMCP"
+      ]
+    },
+    {
+      "identifier": "urn:air:littlewisekids.co.uk:site-index:llms",
+      "displayName": "Little Wise Kids LLMs Index",
+      "type": "text/plain",
+      "url": "https://littlewisekids.co.uk/llms.txt",
+      "representativeQueries": [
+        "List all pages and markdown resources for Little Wise Kids",
+        "Find Little Wise Kids policies, procedures, and parent information",
+        "Read the Little Wise Kids early years blog and nutrition guides"
+      ]
+    }
+  ]
+}

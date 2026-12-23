@@ -1,31 +1,10 @@
 import { defineMiddleware } from "astro:middleware";
-
-function htmlToMarkdown(html: string): string {
-  const markdown = html
-    .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, "") // Remove head
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "") // Remove scripts
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "") // Remove styles
-    .replace(/<svg[^>]*>[\s\S]*?<\/svg>/gi, "") // Remove SVGs
-    .replace(/<h([1-6])[^>]*>(.*?)<\/h\1>/gi, (_match, level, content) => {
-      return `\n${"#".repeat(parseInt(level, 10))} ${content.replace(/<[^>]+>/g, "").trim()}\n`;
-    })
-    .replace(/<p[^>]*>(.*?)<\/p>/gi, (_match, content) => `\n${content.replace(/<[^>]+>/g, "").trim()}\n`)
-    .replace(/<a[^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gi, "[$2]($1)")
-    .replace(/<li[^>]*>(.*?)<\/li>/gi, (_match, content) => `\n- ${content.replace(/<[^>]+>/g, "").trim()}`)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\n\s+\n/g, "\n\n")
-    .replace(/ {2,}/g, " ")
-    .trim();
-
-  return markdown || "# Markdown Version\n\nPage content not easily convertible.";
-}
-
-function markdownToPlainText(markdown: string): string {
-  return markdown
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
-    .replace(/^#+\s+/gm, "")
-    .replace(/^-\s+/gm, "• ");
-}
+import {
+  appendVaryAccept,
+  htmlToMarkdown,
+  markdownToPlainText,
+  prefersMarkdown,
+} from "./lib/markdownNegotiation";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
@@ -45,7 +24,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         status: 200,
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
-          "Vary": "Accept",
+          Vary: "Accept",
         },
       });
     }
@@ -54,17 +33,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
       status: 200,
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
-        "X-Markdown-Tokens": Math.round(markdown.length / 4).toString(),
-        "Vary": "Accept",
+        "X-Markdown-Tokens": Math.ceil(markdown.length / 4).toString(),
+        Vary: "Accept",
       },
     });
   }
 
-  const accept = context.request.headers.get("accept") || context.request.headers.get("Accept") || "";
+  const accept = context.request.headers.get("accept") || "";
   const response = await next();
+  const contentType = response.headers.get("content-type") || "";
 
-  // If agent requests markdown
-  if (accept.includes("text/markdown")) {
+  if (prefersMarkdown(accept) && contentType.includes("text/html")) {
     const html = await response.text();
     const markdown = htmlToMarkdown(html);
 
@@ -72,9 +51,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
       status: response.status,
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
-        "X-Markdown-Tokens": Math.round(markdown.length / 4).toString(),
-        "Vary": "Accept",
+        "X-Markdown-Tokens": Math.ceil(markdown.length / 4).toString(),
+        Vary: "Accept",
       },
+    });
+  }
+
+  if (contentType.includes("text/html")) {
+    const headers = new Headers(response.headers);
+    appendVaryAccept(headers);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
     });
   }
 

@@ -9,6 +9,7 @@
     "preview": "npm run build && wrangler dev",
     "check:architecture": "node scripts/check-architecture.mjs",
     "test:security": "node --test src/lib/urls.test.mjs workers/sanity-deploy-gateway/index.test.mjs",
+    "test:agent-readiness": "node --test src/lib/agentReadiness.test.mjs",
     "check:gateway": "wrangler deploy --config wrangler.sanity-gateway.jsonc --dry-run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

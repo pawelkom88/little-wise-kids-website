@@ -5,10 +5,28 @@
 		"global_fetch_strictly_public"
 	],
 	"name": "little-wise-kids",
-	"main": "@astrojs/cloudflare/entrypoints/server",
+	"main": "./src/worker.ts",
 	"assets": {
 		"directory": "./dist",
-		"binding": "ASSETS"
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/*",
+			"!/_astro/*",
+			"!/assets/*",
+			"!/images/*",
+			"!/video/*",
+			"!/og/*",
+			"!/.well-known/*",
+			"!/favicon*",
+			"!/apple-touch-icon.png",
+			"!/web-app-manifest-*.png",
+			"!/site.webmanifest",
+			"!/robots.txt",
+			"!/sitemap*.xml",
+			"!/rss.xml",
+			"!/llms.txt",
+			"!/auth.md"
+		]
 	},
 	"observability": {
 		"enabled": true
