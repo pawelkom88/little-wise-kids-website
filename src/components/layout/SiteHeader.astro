@@ -94,60 +94,105 @@ const { businessDetails } = Astro.props;
     >
       <div class="mobile-menu-panel__surface" aria-hidden="true"></div>
 
-      <a class="mobile-menu-panel__brand" href="/">
-        <Image
-          class="mobile-menu-panel__logo"
-          src={logoImg}
-          alt={`${businessDetails.organizationName || "Little Wise Kids"} home`}
-          width={160}
-          height={80}
-          layout="fixed"
-        />
-      </a>
+      <div class="mobile-menu-panel__inner">
+        <header class="mobile-menu-panel__header">
+          <a class="mobile-menu-panel__brand" href="/">
+            <Image
+              class="mobile-menu-panel__logo"
+              src={logoImg}
+              alt={`${businessDetails.organizationName || "Little Wise Kids"} home`}
+              width={160}
+              height={80}
+              layout="fixed"
+            />
+          </a>
+        </header>
 
-      <nav aria-label="Mobile primary navigation">
-        <ul class="nav-list">
-          {
-            navItems.map((item) => (
-              <li>
-                <a
-                  class="nav-item"
-                  href={item.href}
-                  data-nav-link
-                >
-                  <span class="nav-icon" aria-hidden="true">
-                    <Icon name={item.icon} size={28} />
-                  </span>
-                  <span class="nav-item__label">{item.label}</span>
-                  <svg class="nav-arrow" viewBox="0 0 20 34" aria-hidden="true">
-                    <path d="m3 3 13 14L3 31" />
-                  </svg>
-                </a>
-                {item.children && item.children.length > 0 && (
-                  <ul class="mobile-subnav">
-                    {item.children.map((child) => (
-                      <li>
-                        <a class="mobile-subnav__link" href={child.href}>
-                          {child.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
+        <nav class="mobile-menu-panel__nav" aria-label="Mobile primary navigation">
+          <ul class="nav-list">
+            {
+              navItems.map((item, idx) =>
+                item.children && item.children.length > 0 ? (
+                  <li class="nav-group" data-mobile-group>
+                    <div class="nav-item nav-item--group">
+                      <a
+                        class="nav-item__main"
+                        href={item.href}
+                        data-nav-link
+                      >
+                        <span class="nav-icon" aria-hidden="true">
+                          <Icon name={item.icon} size={22} />
+                        </span>
+                        <span class="nav-item__label">{item.label}</span>
+                      </a>
+                      <button
+                        type="button"
+                        class="nav-item__expand"
+                        aria-expanded="false"
+                        aria-controls={`mobile-subnav-${idx}`}
+                        aria-label={`Show ${item.label} pages`}
+                        data-mobile-group-toggle
+                      >
+                        <svg class="nav-arrow nav-arrow--down" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                    </div>
+                    <ul
+                      id={`mobile-subnav-${idx}`}
+                      class="mobile-subnav"
+                      hidden
+                      data-mobile-group-panel
+                    >
+                      {item.children.map((child) => (
+                        <li>
+                          <a
+                            class="mobile-subnav__link"
+                            href={child.href}
+                            data-nav-link
+                          >
+                            <span>{child.label}</span>
+                            <svg class="mobile-subnav__arrow" viewBox="0 0 20 34" aria-hidden="true">
+                              <path d="m3 3 13 14L3 31" />
+                            </svg>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : (
+                  <li>
+                    <a
+                      class="nav-item"
+                      href={item.href}
+                      data-nav-link
+                    >
+                      <span class="nav-icon" aria-hidden="true">
+                        <Icon name={item.icon} size={22} />
+                      </span>
+                      <span class="nav-item__label">{item.label}</span>
+                      <svg class="nav-arrow" viewBox="0 0 20 34" aria-hidden="true">
+                        <path d="m3 3 13 14L3 31" />
+                      </svg>
+                    </a>
+                  </li>
+                )
+              )
+            }
+          </ul>
+        </nav>
+
+        <div class="mobile-menu-panel__footer">
+          <Button class="mobile-menu-cta" href="/contact#contact-form" icon="none">
+            Book a Visit
+          </Button>
+        </div>
+      </div>
 
       <svg class="menu-waves" viewBox="0 0 920 300" preserveAspectRatio="none" aria-hidden="true">
         <path class="menu-waves__back" d="M0 190C92 232 158 218 238 174c88-49 162-45 246 6 91 55 166 58 248 9 73-44 128-48 188-16v127H0Z"/>
         <path class="menu-waves__front" d="M0 210c83-57 157-60 240-15 95 52 181 58 267 18 91-43 174-46 260-4 59 29 105 31 153 10v81H0Z"/>
       </svg>
-
-      <Button class="mobile-menu-cta" href="/contact#contact-form" icon="none">
-        Book a Visit
-      </Button>
     </div>
   </Container>
 </header>

@@ -45,6 +45,21 @@ const initHeader = () => {
     );
 
   header
+    .querySelectorAll<HTMLElement>("[data-mobile-group]")
+    .forEach((group) => {
+      const btn = group.querySelector<HTMLButtonElement>("[data-mobile-group-toggle]");
+      const subPanel = group.querySelector<HTMLElement>("[data-mobile-group-panel]");
+      if (!btn || !subPanel) return;
+
+      btn.addEventListener("click", () => {
+        const expanded = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!expanded));
+        subPanel.hidden = expanded;
+        group.classList.toggle("is-expanded", !expanded);
+      });
+    });
+
+  header
     .querySelectorAll<HTMLElement>(".site-nav__group")
     .forEach((group) => {
       const trigger = group.querySelector<HTMLAnchorElement>(
