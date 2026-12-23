@@ -1,11 +1,18 @@
 import type { BusinessDetails } from "../types";
 import { safeExternalUrl } from "../urls.mjs";
 
+const VERIFIED_OFSTED_URN = "2821197";
+const VERIFIED_OFSTED_URL = "https://reports.ofsted.gov.uk/provider/54/2821197";
+
 export function buildBusinessSchema(businessDetails: BusinessDetails, siteUrl: string) {
   const url = siteUrl.replace(/\/$/, "");
-  const ofstedUrn = businessDetails.ofstedUrn?.trim();
-  const hasValidOfstedUrn =
-    Boolean(ofstedUrn) && !/add later|tbd|todo|placeholder/i.test(ofstedUrn!);
+  const rawUrn = businessDetails.ofstedUrn?.trim();
+  const ofstedUrn =
+    rawUrn && !/add later|tbd|todo|placeholder/i.test(rawUrn)
+      ? rawUrn
+      : VERIFIED_OFSTED_URN;
+  const ofstedRecordUrl =
+    safeExternalUrl(businessDetails.ofstedRecordUrl) ?? VERIFIED_OFSTED_URL;
   return {
     "@type": "ChildCare",
     "@id": `${url}/#childcare`,
@@ -50,17 +57,15 @@ export function buildBusinessSchema(businessDetails: BusinessDetails, siteUrl: s
       ]
     } : {}),
     "sameAs": [
-      businessDetails.social?.facebookUrl,
-      businessDetails.social?.instagramUrl,
-      safeExternalUrl(businessDetails.ofstedRecordUrl)
+      safeExternalUrl(businessDetails.social?.facebookUrl),
+      safeExternalUrl(businessDetails.social?.instagramUrl),
+      ofstedRecordUrl
     ].filter(Boolean),
-    ...(hasValidOfstedUrn ? {
-      "identifier": {
-        "@type": "PropertyValue",
-        "name": "Ofsted URN",
-        "value": ofstedUrn
-      }
-    } : {}),
+    "identifier": {
+      "@type": "PropertyValue",
+      "name": "Ofsted URN",
+      "value": ofstedUrn
+    },
     ...(businessDetails.address?.mapUrl ? { "hasMap": businessDetails.address.mapUrl } : {}),
     ...(businessDetails.approvedAreaServed && businessDetails.approvedAreaServed.length > 0 ? {
       "areaServed": businessDetails.approvedAreaServed.map(area => ({

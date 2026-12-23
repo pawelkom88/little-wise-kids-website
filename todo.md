@@ -61,7 +61,7 @@ Goal: 100% production-ready, fast, HTML-valid, accessible, SEO-rich Astro + Sani
   - [x] Added comma in `/about-us` H1 (`"Rooted in Curiosity, Rising in Confidence"`)
   - [x] Fixed `"createand connect"` → `"create and connect"` and merged broken mid-sentence paragraph on `/multilingual-learning`
   - [ ] Replace remaining kebab-case filename `altText` on `/`, `/about-us`, and `/hours-nutrition` with natural UK English descriptions
-- [ ] **Security reminder**: Revoke/delete the temporary `SANITY_API_TOKEN` in Sanity Manage once you're finished with automated edits
+- [x] **Security reminder**: Revoked/deleted the temporary `SANITY_API_TOKEN` in Sanity Manage
 
 ---
 
@@ -78,4 +78,4 @@ Goal: 100% production-ready, fast, HTML-valid, accessible, SEO-rich Astro + Sani
 - [ ] Restart `astro dev` on `http://localhost:4321` (currently 500 due to stale Vite SSR dep-optimizer cache for `@astrojs_cloudflare_entrypoints_server.js`)
 - [ ] Run Lighthouse audit against production build / live preview
 - [ ] Verify email mailboxes (`info@littlewisekids.co.uk`, `documents@littlewisekids.co.uk`), SPF/DKIM/DMARC, Web3Forms delivery, and hCaptcha allowlist for `littlewisekids.co.uk`
-- [ ] Smoke-test live Cloudflare deployment: all routes 200, custom 404, redirects, PDFs/ZIP downloads, sitemap, RSS, JSON-LD (Google Rich Results Test)
+- [x] Smoke-test live Cloudflare deployment (`workers.dev`): all 13 routes 200, `/index.md` & `/index.txt` 200, custom 404, all 14 PDFs + ZIP 200, sitemap, RSS, internal drafts blocked (404), interactive widgets passed

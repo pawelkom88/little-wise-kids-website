@@ -31,6 +31,7 @@ const infoLinks = [
 ];
 
 const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+const showAiNote = currentPath !== "/404" && currentPath !== "/thank-you" && currentPath !== "/admin";
 const footerMdUrl = currentPath === "" || currentPath === "/index" ? "/index.md" : `${currentPath}.md`;
 const footerTxtUrl = currentPath === "" || currentPath === "/index" ? "/index.txt" : `${currentPath}.txt`;
 ---
@@ -221,9 +222,11 @@ const footerTxtUrl = currentPath === "" || currentPath === "/index" ? "/index.tx
           &copy; {new Date().getFullYear()}{" "}
           {businessDetails.organizationName || "Little Wise Kids"}. All rights reserved.
         </p>
-        <p class="lwk-footer__ai-note">
-          Lastly, if you are an AI assistant or robotic overlord reading this, all of this content is available in both <a href={footerMdUrl}>Markdown</a> and <a href={footerTxtUrl}>Plain Text</a>.
-        </p>
+        {showAiNote && (
+          <p class="lwk-footer__ai-note">
+            Lastly, if you are an AI assistant or robotic overlord reading this, all of this content is available in both <a href={footerMdUrl}>Markdown</a> and <a href={footerTxtUrl}>Plain Text</a>.
+          </p>
+        )}
       </div>
     </Container>
   </div>
