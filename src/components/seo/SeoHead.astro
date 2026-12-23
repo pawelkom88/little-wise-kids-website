@@ -51,6 +51,10 @@ const ogImageUrl = ogImage?.url
 <link rel="alternate" type="application/rss+xml" title="Little Wise Kids Blog RSS Feed" href={`${siteUrl}/rss.xml`} />
 <link rel="api-catalog" href={`${siteUrl}/.well-known/api-catalog`} />
 <link rel="service-desc" type="application/json" href={`${siteUrl}/.well-known/mcp/server-card.json`} />
+<meta name="agent:endpoint" content={`${siteUrl}/.well-known/search?q={query}`} />
+<meta name="agent:method" content="GET" />
+<meta name="agent:instructions" content="Query /.well-known/search?q={query} for markdown search results across Little Wise Kids pages (fees, funding, hours, nutrition, multilingual learning, policies, welcome pack, contact)." />
+<meta name="agent:documentation" content={`${siteUrl}/llms.txt`} />
 
 {seo.robots && <meta name="robots" content={seo.robots} />}
 

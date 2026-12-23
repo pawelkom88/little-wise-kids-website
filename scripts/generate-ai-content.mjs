@@ -43,6 +43,12 @@ function htmlToPlainText(html) {
 }
 
 const SKIPPED_HTML_FILES = new Set(['admin.html', '404.html', 'thank-you.html']);
+const searchIndex = [];
+
+function extractMeta(html, name) {
+  const m = html.match(new RegExp(`<meta\\s+name="${name}"\\s+content="([^"]*)"`, 'i'));
+  return m ? m[1].trim() : '';
+}
 
 function processDirectory(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -73,11 +79,30 @@ function processDirectory(dir) {
       fs.writeFileSync(mdPath, mdContent, 'utf-8');
       fs.writeFileSync(txtPath, txtContent, 'utf-8');
 
-      console.log(`Generated AI formats for ${path.relative(distClientDir, fullPath)} -> .md, .txt`);
+      const relPath = path.relative(distClientDir, fullPath).replace(/\\/g, '/');
+      const urlPath = relPath === 'index.html' ? '/' : `/${relPath.replace(/\.html$/, '')}`;
+      const titleMatch = htmlContent.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const title = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : urlPath;
+      const description = extractMeta(htmlContent, 'description');
+
+      searchIndex.push({
+        title,
+        description,
+        url: urlPath,
+        text: txtContent.replace(/\s+/g, ' ').slice(0, 2000),
+      });
+
+      console.log(`Generated AI formats for ${relPath} -> .md, .txt`);
     }
   }
 }
 
 console.log('Generating AI markdown & text files from dist/client HTML output...');
 processDirectory(distClientDir);
+fs.writeFileSync(
+  path.join(distClientDir, 'search-index.json'),
+  JSON.stringify(searchIndex),
+  'utf-8'
+);
+console.log(`Generated search-index.json with ${searchIndex.length} entries.`);
 console.log('AI content generation complete!');

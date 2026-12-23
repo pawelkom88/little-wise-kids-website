@@ -14,6 +14,13 @@ interface WorkerEnv {
   [key: string]: unknown;
 }
 
+interface SearchEntry {
+  title: string;
+  description: string;
+  url: string;
+  text: string;
+}
+
 const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
   ["X-Content-Type-Options", "nosniff"],
   ["X-Frame-Options", "DENY"],
@@ -45,6 +52,96 @@ function applyStandardHeaders(headers: Headers, pathname: string): void {
   }
 }
 
+async function handleSearchRequest(
+  request: Request,
+  url: URL,
+  assets: AssetsBinding
+): Promise<Response> {
+  const rawQuery = (url.searchParams.get("q") || "").trim();
+  const terms = rawQuery
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const indexRes = await assets.fetch(
+    new Request(new URL("/search-index.json", url.origin), { method: "GET" })
+  );
+
+  let entries: SearchEntry[] = [];
+  if (indexRes.ok) {
+    entries = (await indexRes.json()) as SearchEntry[];
+  }
+
+  const scored = entries
+    .map((entry) => {
+      if (terms.length === 0) return { entry, score: 1 };
+      const titleLow = entry.title.toLowerCase();
+      const descLow = entry.description.toLowerCase();
+      const textLow = entry.text.toLowerCase();
+      let score = 0;
+      for (const term of terms) {
+        if (titleLow.includes(term)) score += 10;
+        if (descLow.includes(term)) score += 5;
+        if (textLow.includes(term)) score += 1;
+      }
+      return { entry, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10);
+
+  const lines: string[] = [
+    "# Search results",
+    "",
+    rawQuery
+      ? `Showing ${scored.length} result${scored.length === 1 ? "" : "s"} for "${rawQuery}".`
+      : `Showing ${scored.length} pages from Little Wise Kids.`,
+    "",
+  ];
+
+  if (scored.length === 0) {
+    lines.push("No matching pages found. Try searching for fees, funding, hours, nutrition, policies, welcome pack, or contact.");
+  } else {
+    for (const { entry } of scored) {
+      const fullUrl = new URL(entry.url, url.origin).toString();
+      lines.push(`- [${entry.title}](${fullUrl})`);
+      if (entry.description) {
+        lines.push(`  ${entry.description}`);
+      }
+    }
+  }
+
+  const body = lines.join("\n") + "\n";
+  const headers = new Headers({
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Accept-Query": "q",
+    "Access-Control-Allow-Origin": "*",
+    "Cache-Control": "public, max-age=60",
+    "X-Markdown-Tokens": Math.ceil(body.length / 4).toString(),
+  });
+  applyStandardHeaders(headers, url.pathname);
+
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: 200,
+    headers,
+  });
+}
+
+function withAgentFrontMatter(markdown: string, origin: string): string {
+  if (markdown.startsWith("---\n")) return markdown;
+  const frontMatter = [
+    "---",
+    "agent:",
+    `  endpoint: "${origin}/.well-known/search?q={query}"`,
+    '  method: "GET"',
+    '  instructions: "Query /.well-known/search?q={query} for markdown search results across Little Wise Kids pages."',
+    `  documentation: "${origin}/llms.txt"`,
+    "---",
+    "",
+  ].join("\n");
+  return `${frontMatter}${markdown}`;
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     if (!env.ASSETS) {
@@ -54,6 +151,11 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     const isReadMethod = request.method === "GET" || request.method === "HEAD";
+
+    if (isReadMethod && pathname === "/.well-known/search") {
+      return handleSearchRequest(request, url, env.ASSETS);
+    }
+
     const mdAssetPath = isReadMethod ? toMarkdownAssetPath(pathname) : null;
 
     if (mdAssetPath && prefersMarkdown(request.headers.get("accept"))) {
@@ -61,9 +163,10 @@ export default {
       const mdResponse = await env.ASSETS.fetch(new Request(mdUrl, { method: "GET" }));
 
       if (mdResponse.ok) {
-        const markdown = await mdResponse.text();
+        const markdown = withAgentFrontMatter(await mdResponse.text(), url.origin);
         const headers = new Headers(mdResponse.headers);
         headers.set("Content-Type", "text/markdown; charset=utf-8");
+        headers.set("Cache-Control", "no-store");
         headers.set("X-Markdown-Tokens", Math.ceil(markdown.length / 4).toString());
         headers.delete("Content-Length");
         appendVaryAccept(headers);
@@ -78,10 +181,10 @@ export default {
       const fallbackHtml = await env.ASSETS.fetch(new Request(request.url, { method: "GET" }));
       const fallbackType = fallbackHtml.headers.get("content-type") || "";
       if (fallbackHtml.ok && fallbackType.includes("text/html")) {
-        const html = await fallbackHtml.text();
-        const markdown = htmlToMarkdown(html);
+        const markdown = withAgentFrontMatter(htmlToMarkdown(await fallbackHtml.text()), url.origin);
         const headers = new Headers(fallbackHtml.headers);
         headers.set("Content-Type", "text/markdown; charset=utf-8");
+        headers.set("Cache-Control", "no-store");
         headers.set("X-Markdown-Tokens", Math.ceil(markdown.length / 4).toString());
         headers.delete("Content-Length");
         appendVaryAccept(headers);
@@ -114,6 +217,7 @@ export default {
 
     const contentType = headers.get("content-type") || "";
     if (mdAssetPath && (contentType.includes("text/html") || contentType.includes("text/markdown"))) {
+      headers.set("Cache-Control", "private, no-cache");
       appendVaryAccept(headers);
     }
 
