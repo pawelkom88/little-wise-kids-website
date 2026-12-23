@@ -1,4 +1,3 @@
-import astroHandler from "@astrojs/cloudflare/entrypoints/server";
 import {
   appendVaryAccept,
   htmlToMarkdown,
@@ -47,17 +46,17 @@ function applyStandardHeaders(headers: Headers, pathname: string): void {
 }
 
 export default {
-  async fetch(
-    request: Request,
-    env: WorkerEnv,
-    ctx: Parameters<typeof astroHandler.fetch>[2]
-  ): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    if (!env.ASSETS) {
+      return new Response("Not Found", { status: 404 });
+    }
+
     const url = new URL(request.url);
     const { pathname } = url;
     const isReadMethod = request.method === "GET" || request.method === "HEAD";
     const mdAssetPath = isReadMethod ? toMarkdownAssetPath(pathname) : null;
 
-    if (mdAssetPath && prefersMarkdown(request.headers.get("accept")) && env.ASSETS) {
+    if (mdAssetPath && prefersMarkdown(request.headers.get("accept"))) {
       const mdUrl = new URL(mdAssetPath, url.origin);
       const mdResponse = await env.ASSETS.fetch(new Request(mdUrl, { method: "GET" }));
 
@@ -95,16 +94,19 @@ export default {
       }
     }
 
-    let response: Response;
-    if (isReadMethod && env.ASSETS) {
-      const assetResponse = await env.ASSETS.fetch(request);
-      if (assetResponse.status !== 404) {
-        response = assetResponse;
-      } else {
-        response = await astroHandler.fetch(request, env as never, ctx);
+    const assetResponse = await env.ASSETS.fetch(request);
+    let response = assetResponse;
+
+    if (assetResponse.status === 404 && isReadMethod) {
+      const notFound = await env.ASSETS.fetch(
+        new Request(new URL("/404.html", url.origin), { method: "GET" })
+      );
+      if (notFound.ok) {
+        response = new Response(request.method === "HEAD" ? null : notFound.body, {
+          status: 404,
+          headers: notFound.headers,
+        });
       }
-    } else {
-      response = await astroHandler.fetch(request, env as never, ctx);
     }
 
     const headers = new Headers(response.headers);

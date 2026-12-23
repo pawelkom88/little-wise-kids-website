@@ -13,7 +13,7 @@ export default defineConfig({
   build: {
     format: "file",
   },
-  output: "server",
+  output: "static",
   adapter: cloudflare({
     imageService: "compile",
     sessionResponse: false,
