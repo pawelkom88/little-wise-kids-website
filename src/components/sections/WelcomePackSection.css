@@ -185,24 +185,23 @@
   transform: translateY(8px) scale(0.92);
 }
 
-.wp-copy-btn.is-copied {
+.wp-copy-btn.is-copied,
+.wp-copy-btn.is-copied:hover {
   background: var(--color-green-strong);
   border-color: var(--color-green-strong);
   color: var(--white);
   transform: scale(1.03);
 }
 
-.wp-copy-btn.is-copied:hover {
-  background: var(--color-green-strong);
-}
-
 .wp-copy-btn.is-copied .wp-copy-btn__state--default {
   opacity: 0;
+  visibility: hidden;
   transform: translateY(-8px) scale(0.92);
 }
 
 .wp-copy-btn.is-copied .wp-copy-btn__state--copied {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0) scale(1);
 }
 
