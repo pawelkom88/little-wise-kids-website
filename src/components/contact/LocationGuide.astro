@@ -97,6 +97,7 @@ const steps = [
         <dd>
           <address>
             {businessDetails.address.line1}<br />
+            {businessDetails.address.line2 && <>{businessDetails.address.line2}<br /></>}
             {businessDetails.address.city}, {businessDetails.address.postcode}
           </address>
         </dd>
