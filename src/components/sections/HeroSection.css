@@ -8,7 +8,7 @@
 
   position: relative;
   overflow: hidden;
-  padding: var(--section-padding-y) var(--section-padding-x);
+  padding: var(--section-padding-y) 0;
 }
 
 .hero-section__bg-image {
@@ -333,6 +333,7 @@
   }
 
   .hero-paragraphs p {
+    max-width: min(100%, 40rem);
     text-align: center;
     margin-inline: auto;
   }

@@ -422,6 +422,7 @@
   .gallery-card:hover,
   .gallery-card:hover .gallery-card__media img {
     transform: none;
+  }
 }
 
 .gallery-empty {

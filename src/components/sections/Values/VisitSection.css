@@ -73,8 +73,10 @@
 }
 
 .lwk-visit-media__image img {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: 100% !important;
+  aspect-ratio: unset !important;
   border-radius: inherit;
   object-fit: cover;
   object-position: 50% 45%;
