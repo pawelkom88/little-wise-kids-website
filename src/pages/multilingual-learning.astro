@@ -6,6 +6,7 @@ import Container from "../components/layout/Container.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
 import PortableContent from "../components/content/PortableContent.astro";
 import OptimizedImage from "../components/media/OptimizedImage.astro";
+import SanityImage from "../components/media/SanityImage.astro";
 import { getMultilingualPage, getBusinessDetails } from "../utils/sanity";
 import { getHeroPreloadImage } from "../components/media/preload";
 import type { SeoConfig } from "../lib/seo/types";
@@ -150,7 +151,27 @@ const screenFreeBenefits = multilingualPage.screenFreeBenefits.map(
               </div>
             </div>
 
-            <div class="lwk-multilingual__philosophy-side">
+            <div
+              class={`lwk-multilingual__philosophy-side${multilingualPage.philosophyImage?.asset?._ref ? " lwk-multilingual__philosophy-side--with-photo" : ""}`}
+            >
+              {
+                multilingualPage.philosophyImage?.asset?._ref && (
+                  <figure class="lwk-multilingual__philosophy-photo">
+                    <SanityImage
+                      image={multilingualPage.philosophyImage}
+                      alt={
+                        multilingualPage.philosophyImage.altText ||
+                        "Three young children sitting together browsing illustrated picture books in a warm, natural learning space"
+                      }
+                      widths={[480, 768, 1024, 1440]}
+                      sizes="(min-width: 64rem) 520px, 100vw"
+                      layout="constrained"
+                      style="aspect-ratio: 4 / 3; object-fit: cover; object-position: center 30%;"
+                    />
+                  </figure>
+                )
+              }
+
               <div class="lwk-multilingual__list-block">
                 <h3>{multilingualPage.childrenEnjoyHeading}</h3>
 
@@ -172,19 +193,23 @@ const screenFreeBenefits = multilingualPage.screenFreeBenefits.map(
                 </ul>
               </div>
 
-              <figure
-                class="lwk-multilingual__philosophy-art"
-                aria-hidden="true"
-              >
-                <Image
-                  src={flowerImage}
-                  alt=""
-                  width={flowerImage.width}
-                  height={flowerImage.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
+              {
+                !multilingualPage.philosophyImage?.asset?._ref && (
+                  <figure
+                    class="lwk-multilingual__philosophy-art"
+                    aria-hidden="true"
+                  >
+                    <Image
+                      src={flowerImage}
+                      alt=""
+                      width={flowerImage.width}
+                      height={flowerImage.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </figure>
+                )
+              }
             </div>
           </div>
         </Container>
@@ -323,13 +348,29 @@ const screenFreeBenefits = multilingualPage.screenFreeBenefits.map(
 
             <div class="lwk-multilingual__screen-free-side">
               <figure class="lwk-multilingual__story-photo">
-                <OptimizedImage
-                  src={storytimeFallbackImg}
-                  alt="Smiling nursery educator sitting on a cozy sofa reading a large illustrated nature picture book to four toddlers gathered on the rug"
-                  widths={[480, 768, 1024, 1440]}
-                  sizes="(min-width: 64rem) 520px, 100vw"
-                  layout="constrained"
-                />
+                {
+                  multilingualPage.screenFreeImage?.asset?._ref ? (
+                    <SanityImage
+                      image={multilingualPage.screenFreeImage}
+                      alt={
+                        multilingualPage.screenFreeImage.altText ||
+                        "Smiling nursery educator sitting on a cozy sofa reading a large illustrated nature picture book to four toddlers gathered on the rug"
+                      }
+                      widths={[480, 768, 1024, 1440]}
+                      sizes="(min-width: 64rem) 520px, 100vw"
+                      layout="constrained"
+                      style="aspect-ratio: 4 / 3; object-fit: cover; object-position: center 30%;"
+                    />
+                  ) : (
+                    <OptimizedImage
+                      src={storytimeFallbackImg}
+                      alt="Smiling nursery educator sitting on a cozy sofa reading a large illustrated nature picture book to four toddlers gathered on the rug"
+                      widths={[480, 768, 1024, 1440]}
+                      sizes="(min-width: 64rem) 520px, 100vw"
+                      layout="constrained"
+                    />
+                  )
+                }
               </figure>
 
               <div class="lwk-multilingual__list-block">

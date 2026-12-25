@@ -238,6 +238,7 @@ export interface MultilingualPage {
   philosophyParagraphs: PortableTextBlock[];
   childrenEnjoyHeading: string;
   philosophyPoints: string[];
+  philosophyImage?: ContentImage;
   philosophyDiscoveryNote: string;
   languageConnectionLabel: string;
   languageConnectionHeading: string;
@@ -259,6 +260,7 @@ export interface MultilingualPage {
   screenFreeParagraphs: PortableTextBlock[];
   screenFreeBenefitsHeading: string;
   screenFreeBenefits: string[];
+  screenFreeImage?: ContentImage;
   closingNote: string;
 }
 

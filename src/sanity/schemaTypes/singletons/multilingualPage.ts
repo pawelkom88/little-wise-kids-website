@@ -88,6 +88,14 @@ export const multilingualPage = defineType({
         rule.required().length(6).error("Must be exactly 6 items."),
     }),
     defineField({
+      name: "philosophyImage",
+      title: "Learning Philosophy Photo",
+      description:
+        "Optional nursery photograph shown beside the learning philosophy section.",
+      type: "contentImage",
+      group: "philosophy",
+    }),
+    defineField({
       name: "languageConnectionHeading",
       title: "Language Connection Section Heading",
       description: "The main H2 heading.",
@@ -209,6 +217,14 @@ export const multilingualPage = defineType({
       type: "string",
       group: "screenFree",
       validation: (rule) => rule.required().max(240),
+    }),
+    defineField({
+      name: "screenFreeImage",
+      title: "Screen-Free Learning Photo",
+      description:
+        "Optional nursery photograph shown beside the screen-free learning section. Leave blank to use the built-in default.",
+      type: "contentImage",
+      group: "screenFree",
     }),
   ],
 });

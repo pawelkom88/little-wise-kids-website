@@ -114,12 +114,43 @@
   align-items: center;
 }
 
+.lwk-multilingual__philosophy-layout:has(
+    .lwk-multilingual__philosophy-side--with-photo
+  ) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(var(--space-xl), 7vw, var(--space-3xl));
+}
+
 .lwk-multilingual__philosophy-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(8rem, 12vw, 12rem);
   gap: clamp(var(--space-l), 4vw, var(--space-2xl));
   align-items: end;
   min-width: 0;
+}
+
+.lwk-multilingual__philosophy-side--with-photo {
+  grid-template-columns: 1fr;
+  gap: var(--space-l);
+  align-items: start;
+}
+
+.lwk-multilingual__philosophy-photo {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--color-purple) 24%, var(--color-border));
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.lwk-multilingual__philosophy-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 30%;
 }
 
 .lwk-multilingual__list-block {
@@ -419,6 +450,9 @@
   }
 
   .lwk-multilingual__philosophy-layout,
+  .lwk-multilingual__philosophy-layout:has(
+    .lwk-multilingual__philosophy-side--with-photo
+  ),
   .lwk-multilingual__language-layout,
   .lwk-multilingual__screen-free-layout {
     grid-template-columns: 1fr;
