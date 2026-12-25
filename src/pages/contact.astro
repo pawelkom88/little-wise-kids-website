@@ -85,7 +85,6 @@ const nextSteps = [
               class="contact-form"
               action="https://api.web3forms.com/submit"
               method="POST"
-              novalidate
             >
               <!-- Web3Forms API Key -->
               <input type="hidden" name="access_key" value={accessKey} />
@@ -569,25 +568,27 @@ const nextSteps = [
 
 <script is:inline>
   (function() {
-    let scriptLoaded = false;
     function loadWeb3Forms() {
-      if (scriptLoaded) return;
-      scriptLoaded = true;
+      if (document.querySelector('script[src="https://web3forms.com/client/script.js"]')) return;
       const script = document.createElement("script");
       script.src = "https://web3forms.com/client/script.js";
       script.async = true;
       script.defer = true;
       document.body.appendChild(script);
     }
-    
-    // Load script when user interacts with the page to prioritize primary content
-    const events = ["mousedown", "mousemove", "keydown", "scroll", "touchstart"];
-    function handleInteraction() {
-      loadWeb3Forms();
-      events.forEach(evt => window.removeEventListener(evt, handleInteraction, { passive: true }));
+
+    function bindWeb3FormsLoader() {
+      if (!document.querySelector(".contact-form")) return;
+      const events = ["mousedown", "mousemove", "keydown", "scroll", "touchstart"];
+      function handleInteraction() {
+        loadWeb3Forms();
+        events.forEach(evt => window.removeEventListener(evt, handleInteraction, { passive: true }));
+      }
+      events.forEach(evt => window.addEventListener(evt, handleInteraction, { passive: true }));
     }
-    
-    events.forEach(evt => window.addEventListener(evt, handleInteraction, { passive: true }));
+
+    bindWeb3FormsLoader();
+    document.addEventListener("astro:page-load", bindWeb3FormsLoader);
   })();
 </script>
 
@@ -595,9 +596,14 @@ const nextSteps = [
   type ValidatedField =
     HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
-  const form = document.querySelector(".contact-form");
+  function initContactForm() {
+    const form = document.querySelector(".contact-form");
 
-  if (form instanceof HTMLFormElement) {
+    if (!(form instanceof HTMLFormElement) || form.dataset.bound === "true") {
+      return;
+    }
+    form.dataset.bound = "true";
+    form.setAttribute("novalidate", "");
     const fields = Array.from(
       form.querySelectorAll<ValidatedField>("[data-validate]")
     );
@@ -928,7 +934,7 @@ const nextSteps = [
 
       if (redirectInput instanceof HTMLInputElement) {
         redirectInput.value = new URL(
-          "/thank-you/",
+          "/thank-you",
           window.location.origin
         ).href;
       }
@@ -965,7 +971,7 @@ const nextSteps = [
           }
           window.location.href = redirectInput instanceof HTMLInputElement && redirectInput.value
               ? redirectInput.value
-              : new URL("/thank-you/", window.location.origin).href;
+              : new URL("/thank-you", window.location.origin).href;
         } else {
           let userFriendlyMsg =
             "We could not complete your submission. Please try again or contact us directly using the details below.";
@@ -1005,4 +1011,7 @@ const nextSteps = [
       }
     });
   }
+
+  initContactForm();
+  document.addEventListener("astro:page-load", initContactForm);
 </script>

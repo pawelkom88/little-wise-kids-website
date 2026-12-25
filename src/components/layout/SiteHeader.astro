@@ -114,36 +114,37 @@ const { businessDetails } = Astro.props;
               navItems.map((item, idx) =>
                 item.children && item.children.length > 0 ? (
                   <li class="nav-group" data-mobile-group>
-                    <div class="nav-item nav-item--group">
-                      <a
-                        class="nav-item__main"
-                        href={item.href}
-                        data-nav-link
-                      >
-                        <span class="nav-icon" aria-hidden="true">
-                          <Icon name={item.icon} size={22} />
-                        </span>
-                        <span class="nav-item__label">{item.label}</span>
-                      </a>
-                      <button
-                        type="button"
-                        class="nav-item__expand"
-                        aria-expanded="false"
-                        aria-controls={`mobile-subnav-${idx}`}
-                        aria-label={`Show ${item.label} pages`}
-                        data-mobile-group-toggle
-                      >
-                        <svg class="nav-arrow nav-arrow--down" viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="m6 9 6 6 6-6" />
-                        </svg>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      class="nav-item nav-item--toggle"
+                      aria-expanded="false"
+                      aria-controls={`mobile-subnav-${idx}`}
+                      data-mobile-group-toggle
+                    >
+                      <span class="nav-icon" aria-hidden="true">
+                        <Icon name={item.icon} size={22} />
+                      </span>
+                      <span class="nav-item__label">{item.label}</span>
+                      <span class="nav-item__plus" aria-hidden="true"></span>
+                    </button>
                     <ul
                       id={`mobile-subnav-${idx}`}
                       class="mobile-subnav"
                       hidden
                       data-mobile-group-panel
                     >
+                      <li>
+                        <a
+                          class="mobile-subnav__link mobile-subnav__link--overview"
+                          href={item.href}
+                          data-nav-link
+                        >
+                          <span>Overview — All Parents’ Info</span>
+                          <svg class="mobile-subnav__arrow" viewBox="0 0 20 34" aria-hidden="true">
+                            <path d="m3 3 13 14L3 31" />
+                          </svg>
+                        </a>
+                      </li>
                       {item.children.map((child) => (
                         <li>
                           <a
@@ -183,8 +184,8 @@ const { businessDetails } = Astro.props;
         </nav>
 
         <div class="mobile-menu-panel__footer">
-          <Button class="mobile-menu-cta" href="/contact#contact-form" icon="none">
-            Book a Visit
+          <Button class="mobile-menu-cta" href="/contact#contact-form" icon="none" data-nav-link>
+            Send an Enquiry
           </Button>
         </div>
       </div>
