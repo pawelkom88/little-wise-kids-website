@@ -129,6 +129,31 @@ const categories = effectivePhotos.reduce((acc, photo) => {
 }, {} as Record<string, { photos: GalleryCardItem[]; meta: { title: string; icon: string; tone: string } }>);
 
 const categoryEntries = Object.entries(categories);
+
+type DesktopSpan = 2 | 3 | 6;
+
+function computeDesktopSpans(count: number): DesktopSpan[] {
+  if (count <= 0) return [];
+  if (count === 1) return [6];
+  if (count % 3 === 0) return Array.from({ length: count }, () => 2);
+  if (count % 3 === 2) {
+    return [3, 3, ...Array.from({ length: count - 2 }, () => 2 as const)];
+  }
+  // count % 3 === 1 and count >= 4 (e.g. 4, 7, 10, ...)
+  return [
+    3,
+    3,
+    ...Array.from({ length: count - 4 }, () => 2 as const),
+    3,
+    3,
+  ];
+}
+
+const cardSizesBySpan: Record<DesktopSpan, string> = {
+  2: "(min-width: 64rem) 380px, (min-width: 48rem) 46vw, 92vw",
+  3: "(min-width: 64rem) 580px, (min-width: 48rem) 46vw, 92vw",
+  6: "(min-width: 64rem) 1180px, 92vw",
+};
 ---
 
 <BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
@@ -183,19 +208,28 @@ const categoryEntries = Object.entries(categories);
 
           <div class="gallery-grid">
             {
-              categoryEntries.map(([id, { photos, meta }]) => (
+              categoryEntries.map(([id, { photos, meta }]) => {
+                const desktopSpans = computeDesktopSpans(photos.length);
+                const isOddCount = photos.length % 2 === 1;
+                return (
                 <section id={id} class="gallery-category-section" aria-labelledby={`${id}-heading`}>
                   <h3 id={`${id}-heading`} class="sr-only">{meta.title}</h3>
                   {photos.map((photo, index) => {
                     const globalIndex = id + "-" + index;
-                    const isWideCard = index % 5 === 0 || index % 5 === 3;
-                    const cardSizes = isWideCard
-                      ? "(min-width: 64rem) 760px, 92vw"
-                      : "(min-width: 64rem) 360px, (min-width: 40rem) 46vw, 92vw";
+                    const desktopSpan = desktopSpans[index] ?? 2;
+                    const cardSizes = cardSizesBySpan[desktopSpan];
                     const cardWidths = [320, 480, 640, 800, 1024, 1440];
+                    const cardClasses = [
+                      "gallery-card",
+                      `gallery-card--${meta.tone}`,
+                      `gallery-card--span-${desktopSpan}`,
+                      isOddCount && index === 0 ? "gallery-card--tablet-span-2" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ");
                     return (
                       <figure
-                        class={`gallery-card gallery-card--${meta.tone}`}
+                        class={cardClasses}
                         id={`gallery-card-${globalIndex}`}
                         data-lightbox-trigger
                         data-index={globalIndex}
@@ -234,7 +268,8 @@ const categoryEntries = Object.entries(categories);
                     );
                   })}
                 </section>
-              ))
+                );
+              })
             }
           </div>
         </section>

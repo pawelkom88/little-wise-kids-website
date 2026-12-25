@@ -138,9 +138,7 @@
 
 .gallery-category-section {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(13rem, auto);
-  grid-auto-flow: dense;
+  grid-template-columns: 1fr;
   gap: var(--space-m);
   scroll-margin-top: var(--section-spacing);
 }
@@ -151,7 +149,7 @@
 
   position: relative;
   min-width: 0;
-  height: 100%;
+  width: 100%;
   aspect-ratio: 4 / 3;
   margin: 0;
   overflow: hidden;
@@ -163,20 +161,36 @@
   cursor: pointer;
 }
 
-/* Dynamic masonry spans on desktop */
+/* Tablet: clean 2-column flush rows (first card spans 2 when count is odd) */
 @media (min-width: 48rem) {
-  .gallery-category-section .gallery-card:nth-of-type(5n + 1) {
+  .gallery-category-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery-card--tablet-span-2 {
     grid-column: span 2;
     aspect-ratio: 16 / 9;
   }
+}
 
-  .gallery-category-section .gallery-card:nth-of-type(5n + 3) {
-    grid-row: span 2;
-    aspect-ratio: 3 / 4;
+/* Desktop: flush 6-column rows where every row sums to 6 */
+@media (min-width: 64rem) {
+  .gallery-category-section {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .gallery-category-section .gallery-card:nth-of-type(5n + 4) {
+  .gallery-card--span-2 {
     grid-column: span 2;
+    aspect-ratio: 4 / 3;
+  }
+
+  .gallery-card--span-3 {
+    grid-column: span 3;
+    aspect-ratio: 16 / 10;
+  }
+
+  .gallery-card--span-6 {
+    grid-column: span 6;
     aspect-ratio: 16 / 9;
   }
 }
@@ -229,6 +243,7 @@
   height: 100% !important;
   aspect-ratio: unset !important;
   object-fit: cover;
+  object-position: center 25%;
 }
 
 .gallery-card__placeholder {
@@ -271,7 +286,7 @@
   padding: 0.55rem 0.9rem;
   border: 1px solid
     color-mix(in srgb, var(--gallery-card-accent) 13%, var(--color-border));
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-l);
   color: var(--color-ink);
   background: color-mix(in srgb, var(--color-surface) 94%, transparent);
   box-shadow: 0 0.4rem 1rem color-mix(in srgb, var(--color-ink) 7%, transparent);
@@ -348,10 +363,6 @@
   .gallery-categories {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .gallery-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /*
@@ -368,22 +379,8 @@
     grid-template-columns: 1fr;
   }
 
-  .gallery-category-section {
-    grid-template-columns: 1fr;
-  }
-
-  .gallery-category-section .gallery-card {
-    grid-column: auto !important;
-    grid-row: auto !important;
-    aspect-ratio: 16 / 11 !important;
-  }
-
   .gallery-category {
     min-height: 4rem;
-  }
-
-  .gallery-card {
-    aspect-ratio: 16 / 11;
   }
 
   .gallery-cta {
