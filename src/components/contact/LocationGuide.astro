@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import OptimizedImage from "../media/OptimizedImage.astro";
 
 import buildingImage from "../../assets/images/little-wise-kids-nursery-building-stapleton-road-bristol.webp";
 import streetImage from "../../assets/images/newton-street-route-to-little-wise-kids-bristol.webp";
@@ -142,12 +143,13 @@ const steps = [
 
           <article class="location-guide__card">
             <div class="location-guide__image-wrap">
-              <Image
+              <OptimizedImage
                 class="location-guide__image"
                 src={step.image}
                 alt={step.alt}
-                loading="lazy"
-                decoding="async"
+                widths={[400, 640, 800]}
+                sizes="(min-width: 64rem) 420px, 100vw"
+                layout="constrained"
               />
             </div>
 

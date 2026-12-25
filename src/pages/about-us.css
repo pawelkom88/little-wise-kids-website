@@ -218,6 +218,10 @@
   object-fit: cover;
 }
 
+#our-commitment .lwk-about__media img {
+  object-position: center 18%;
+}
+
 .lwk-about__media-placeholder {
   position: absolute;
   inset: 0;
@@ -338,16 +342,37 @@
     0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.hero-video-preview {
+.lwk-about__founder-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100% !important;
+  aspect-ratio: unset !important;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.lwk-about__founder-video .hero-video-preview {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.lwk-about__founder-video .hero-video-preview.is-playing {
+  opacity: 1;
 }
 
 .video-card__overlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background-color: rgba(6, 25, 71, 0.12);
   transition: background-color 0.3s ease;
 }
@@ -360,6 +385,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
+  z-index: 3;
   transform: translate(-50%, -50%);
   width: 76px;
   height: 76px;

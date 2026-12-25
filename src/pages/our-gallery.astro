@@ -1,20 +1,36 @@
 ---
 export const prerender = true;
+import type { ImageMetadata } from "astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/layout/Container.astro";
 import Icon from "../components/icons/Icon.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
 import PortableContent from "../components/content/PortableContent.astro";
 import SanityImage from "../components/media/SanityImage.astro";
+import OptimizedImage from "../components/media/OptimizedImage.astro";
 import GalleryLightbox from "../components/ui/GalleryLightbox.astro";
 import { getGalleryPage, getGalleryPhotos, getBusinessDetails } from "../utils/sanity";
+import { getHeroPreloadImage } from "../components/media/preload";
 import type { SeoConfig } from "../lib/seo/types";
-import heroBg from "../assets/images/littlewisekids-outdoor-hero-image.webp";
+import type { StrictImage } from "../lib/types";
+import heroBg from "../assets/images/nursery/little-wise-kids-hero-woodland-waterfall.jpg";
+import fallbackRiver from "../assets/images/nursery/little-wise-kids-hero-woodland-river.jpg";
+import fallbackStream from "../assets/images/nursery/little-wise-kids-hero-forest-stream-balance.jpg";
+import fallbackPumpkin from "../assets/images/nursery/little-wise-kids-hero-autumn-pumpkin-patch.jpg";
+import fallbackMeals from "../assets/images/nursery/little-wise-kids-meals-rainbow-fruit-basket.jpg";
+import fallbackStorytime from "../assets/images/nursery/little-wise-kids-learning-storytime-sofa.jpg";
+import fallbackAtelier from "../assets/images/nursery/little-wise-kids-about-montessori-atelier.jpg";
+import fallbackEducator from "../assets/images/nursery/little-wise-kids-about-educator-woodland-circle.jpg";
 import "./our-gallery.css";
 
 const galleryPage = await getGalleryPage();
 const allPhotos = await getGalleryPhotos();
 const businessDetails = await getBusinessDetails();
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: galleryPage.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
 
 const seo: SeoConfig = {
   title: "Childcare Setting Photo Gallery | Little Wise Kids Easton",
@@ -33,27 +49,98 @@ const categoryMeta: Record<string, { title: string; icon: string; tone: string }
   "celebrations-and-community": { title: "Celebrations and Community", icon: "person", tone: "blue" },
 };
 
-const categories = allPhotos.reduce((acc, photo) => {
-  const cat = photo.category ?? "other";
+type GalleryCardItem =
+  | { kind: "sanity"; image: StrictImage; alt: string; category: string }
+  | { kind: "local"; src: ImageMetadata; alt: string; category: string };
+
+const localFallbackGallery: GalleryCardItem[] = [
+  {
+    kind: "local",
+    src: heroBg,
+    alt: "Five young children standing side by side at a wooden railing overlooking a sunlit woodland waterfall surrounded by lush green foliage",
+    category: "outdoor-learning-experience",
+  },
+  {
+    kind: "local",
+    src: fallbackRiver,
+    alt: "Two toddlers standing together by a sunlit spring woodland river beneath a lush green tree canopy",
+    category: "outdoor-learning-experience",
+  },
+  {
+    kind: "local",
+    src: fallbackStream,
+    alt: "Young child balancing on a low mossy tree branch overlooking a sunlit woodland stream in dappled forest light",
+    category: "outdoor-learning-experience",
+  },
+  {
+    kind: "local",
+    src: fallbackEducator,
+    alt: "Nursery educator sitting in a lush green woodland meadow with five toddlers gathered in a circle for outdoor stories and snacks",
+    category: "outdoor-learning-experience",
+  },
+  {
+    kind: "local",
+    src: fallbackAtelier,
+    alt: "Overhead view of a sunlit natural timber table lined with potted houseplants and wooden easels where toddlers draw with coloured pencils",
+    category: "indoor-learning-experience",
+  },
+  {
+    kind: "local",
+    src: fallbackStorytime,
+    alt: "Smiling nursery educator sitting on a cozy sofa reading a large illustrated nature picture book to four toddlers gathered on the rug",
+    category: "language-immersion",
+  },
+  {
+    kind: "local",
+    src: fallbackMeals,
+    alt: "Overhead view of a colourful rainbow fruit and vegetable platter with watermelon, avocado, red pepper, cucumber, grapes, blueberries, and dip in a woven basket",
+    category: "nutrition-and-mealtimes",
+  },
+  {
+    kind: "local",
+    src: fallbackPumpkin,
+    alt: "Sunlit autumn pumpkin patch with bright orange pumpkins and a garden wheelbarrow under a clear blue sky",
+    category: "nature-and-gardening",
+  },
+];
+
+const validSanityPhotos: GalleryCardItem[] = allPhotos
+  .filter((photo) => Boolean(photo?.image?.asset?._ref))
+  .map((photo) => ({
+    kind: "sanity",
+    image: photo.image,
+    alt: photo.image.altText ?? "",
+    category: photo.category ?? "other",
+  }));
+
+const effectivePhotos =
+  validSanityPhotos.length > 0 ? validSanityPhotos : localFallbackGallery;
+
+const categories = effectivePhotos.reduce((acc, photo) => {
+  const cat = photo.category;
   if (!acc[cat]) {
-    acc[cat] = { photos: [], meta: categoryMeta[cat] ?? { title: cat, icon: "image", tone: "purple" } };
+    acc[cat] = {
+      photos: [],
+      meta: categoryMeta[cat] ?? { title: cat, icon: "image", tone: "purple" },
+    };
   }
   acc[cat].photos.push(photo);
   return acc;
-}, {} as Record<string, { photos: typeof allPhotos; meta: { title: string; icon: string; tone: string } }>);
+}, {} as Record<string, { photos: GalleryCardItem[]; meta: { title: string; icon: string; tone: string } }>);
 
 const categoryEntries = Object.entries(categories);
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="gallery-page">
-    <SubpageHero 
-      id="gallery-page-title" 
-      eyebrow={galleryPage.heroEyebrow ?? "Our Gallery"} 
+    <SubpageHero
+      id="gallery-page-title"
+      eyebrow={galleryPage.heroEyebrow ?? "Our Gallery"}
       tone="blue"
       titleLineOne={galleryPage.heroTitleLineOne}
       titleLineTwo={galleryPage.heroTitleLineTwo}
       bgImage={heroBg}
+      sanityBgImage={galleryPage.heroImage}
     >
       <PortableContent value={galleryPage.heroParagraphs} />
     </SubpageHero>
@@ -94,16 +181,20 @@ const categoryEntries = Object.entries(categories);
             </nav>
           )}
 
-          {categoryEntries.length > 0 ? (
-            <div class="gallery-grid">
-              {
-                categoryEntries.map(([id, { photos, meta }]) => (
-                  <section id={id} class="gallery-category-section" aria-labelledby={`${id}-heading`}>
-                    <h3 id={`${id}-heading`} class="sr-only">{meta.title}</h3>
-                    {photos.map((photo, index) => {
-                      const globalIndex = id + "-" + index;
-                      return (
-                      <figure 
+          <div class="gallery-grid">
+            {
+              categoryEntries.map(([id, { photos, meta }]) => (
+                <section id={id} class="gallery-category-section" aria-labelledby={`${id}-heading`}>
+                  <h3 id={`${id}-heading`} class="sr-only">{meta.title}</h3>
+                  {photos.map((photo, index) => {
+                    const globalIndex = id + "-" + index;
+                    const isWideCard = index % 5 === 0 || index % 5 === 3;
+                    const cardSizes = isWideCard
+                      ? "(min-width: 64rem) 760px, 92vw"
+                      : "(min-width: 64rem) 360px, (min-width: 40rem) 46vw, 92vw";
+                    const cardWidths = [320, 480, 640, 800, 1024, 1440];
+                    return (
+                      <figure
                         class={`gallery-card gallery-card--${meta.tone}`}
                         id={`gallery-card-${globalIndex}`}
                         data-lightbox-trigger
@@ -113,13 +204,23 @@ const categoryEntries = Object.entries(categories);
                         aria-label={`View ${meta.title} photo full screen`}
                       >
                         <div class="gallery-card__media">
-                          <SanityImage
-                            image={photo.image}
-                            alt={photo.image.altText ?? ""}
-                            widths={[320, 480, 640, 900]}
-                            sizes="(min-width: 72rem) 280px, (min-width: 48rem) 33vw, 100vw"
-                            layout="constrained"
-                          />
+                          {photo.kind === "sanity" ? (
+                            <SanityImage
+                              image={photo.image}
+                              alt={photo.alt}
+                              widths={cardWidths}
+                              sizes={cardSizes}
+                              layout="constrained"
+                            />
+                          ) : (
+                            <OptimizedImage
+                              src={photo.src}
+                              alt={photo.alt}
+                              widths={cardWidths}
+                              sizes={cardSizes}
+                              layout="constrained"
+                            />
+                          )}
                         </div>
 
                         <figcaption>
@@ -130,24 +231,12 @@ const categoryEntries = Object.entries(categories);
                           <span>{meta.title}</span>
                         </figcaption>
                       </figure>
-                    )})}
-                  </section>
-                ))
-              }
-            </div>
-          ) : (
-            <div class="gallery-empty">
-              <h3>New Photos Coming Soon</h3>
-              <p>
-                We are currently updating our gallery with fresh photos of our
-                indoor and outdoor spaces. The best way to experience Little
-                Wise Kids is to come and visit us in person.
-              </p>
-              <a class="gallery-empty__cta" href="/contact#contact-form">
-                Send an Enquiry →
-              </a>
-            </div>
-          )}
+                    );
+                  })}
+                </section>
+              ))
+            }
+          </div>
         </section>
       </Container>
     </div>

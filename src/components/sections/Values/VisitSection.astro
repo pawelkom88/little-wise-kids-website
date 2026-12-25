@@ -3,6 +3,8 @@ import Icon from "../../icons/Icon.astro";
 import Button from "../../ui/Button.astro";
 import PortableContent from "../../content/PortableContent.astro";
 import SanityImage from "../../media/SanityImage.astro";
+import OptimizedImage from "../../media/OptimizedImage.astro";
+import visitFallbackImg from "../../../assets/images/nursery/little-wise-kids-visit-woodland-footbridge.jpg";
 import "./VisitSection.css";
 
 import type { HomePage } from "../../../lib/types";
@@ -50,12 +52,18 @@ const { homePage } = Astro.props;
             <SanityImage
               image={homePage.visitImage}
               alt={homePage.visitImage.isDecorative ? "" : homePage.visitImage.altText ?? ""}
-              widths={[480, 640, 800, 1200]}
-              sizes="(min-width: 72rem) 560px, 100vw"
+              widths={[480, 768, 1024, 1440]}
+              sizes="(min-width: 72rem) 448px, (min-width: 48rem) 384px, 100vw"
               layout="constrained"
             />
           ) : (
-            <div class="image-placeholder" aria-hidden="true" />
+            <OptimizedImage
+              src={visitFallbackImg}
+              alt="Nursery educator holding hands with two young children walking across a wooden footbridge in lush green woodland"
+              widths={[480, 768, 1024, 1440]}
+              sizes="(min-width: 72rem) 448px, (min-width: 48rem) 384px, 100vw"
+              layout="constrained"
+            />
           )
         }
       </div>

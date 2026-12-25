@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import OptimizedImage from "../media/OptimizedImage.astro";
 import { navItems } from "../../config/navigation";
 import Icon from "../icons/Icon.astro";
 import Button from "../ui/Button.astro";
@@ -18,15 +18,17 @@ const { businessDetails } = Astro.props;
 <header class="site-header" data-site-header transition:animate="none">
   <Container size="wide" class="site-header__inner">
     <a class="brand" href="/">
-      <Image
+      <OptimizedImage
         class="brand__logo"
         src={logoImg}
         alt={`${businessDetails.organizationName || "Little Wise Kids"} home`}
         width={160}
         height={80}
         layout="fixed"
+        fallbackFormat="png"
+        densities={[1, 2]}
         loading="eager"
-        fetchpriority="high"
+        decoding="async"
       />
     </a>
 
@@ -97,13 +99,17 @@ const { businessDetails } = Astro.props;
       <div class="mobile-menu-panel__inner">
         <header class="mobile-menu-panel__header">
           <a class="mobile-menu-panel__brand" href="/">
-            <Image
+            <OptimizedImage
               class="mobile-menu-panel__logo"
               src={logoImg}
               alt={`${businessDetails.organizationName || "Little Wise Kids"} home`}
               width={160}
               height={80}
               layout="fixed"
+              fallbackFormat="png"
+              densities={[1, 2]}
+              loading="lazy"
+              fetchpriority="low"
             />
           </a>
         </header>

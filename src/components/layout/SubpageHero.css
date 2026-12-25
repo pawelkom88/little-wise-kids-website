@@ -278,8 +278,8 @@
 
 @media (width < 48rem) {
   .subpage-hero {
-    min-height: 38rem;
-    padding: var(--space-2xl) var(--gutter) clamp(8rem, 30vw, 10rem);
+    min-height: 31rem;
+    padding: var(--space-l) var(--gutter) clamp(7.5rem, 24vw, 9.5rem);
   }
 
   .subpage-hero::before {

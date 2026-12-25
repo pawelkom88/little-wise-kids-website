@@ -1,6 +1,8 @@
 ---
-import { Image } from "astro:assets";
+import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import SanityImage from "../media/SanityImage.astro";
+import type { ContentImage } from "../../lib/types";
 import "./SubpageHero.css";
 
 interface Props {
@@ -11,6 +13,7 @@ interface Props {
   tone?: "purple" | "green" | "blue" | "yellow";
   align?: "left" | "center";
   bgImage?: ImageMetadata;
+  sanityBgImage?: ContentImage;
   bgAlt?: string;
   id?: string;
   class?: string;
@@ -25,11 +28,61 @@ const {
   tone = "purple",
   align = "center",
   bgImage,
+  sanityBgImage,
   bgAlt = "",
   id,
   class: className,
   itemprop,
 } = Astro.props;
+
+const TRANSPARENT_PIXEL =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const HERO_WIDTHS = [640, 960, 1280, 1600, 1920, 2560];
+const DESKTOP_MEDIA = "(min-width: 48rem)";
+
+const hasSanityBg = Boolean(sanityBgImage?.asset?._ref);
+const resolvedSanityAlt = sanityBgImage?.isDecorative
+  ? ""
+  : sanityBgImage?.altText ?? bgAlt;
+
+let localAvifSrcset = "";
+let localWebpSrcset = "";
+let localJpgSrcset = "";
+
+if (!hasSanityBg && bgImage) {
+  const effectiveWidths = HERO_WIDTHS.filter((w) => w <= bgImage.width);
+  if (effectiveWidths.length === 0) {
+    effectiveWidths.push(bgImage.width);
+  }
+
+  const [avifImgs, webpImgs, jpgImgs] = await Promise.all([
+    Promise.all(
+      effectiveWidths.map((width) =>
+        getImage({ src: bgImage, width, format: "avif", quality: 85 }),
+      ),
+    ),
+    Promise.all(
+      effectiveWidths.map((width) =>
+        getImage({ src: bgImage, width, format: "webp", quality: 85 }),
+      ),
+    ),
+    Promise.all(
+      effectiveWidths.map((width) =>
+        getImage({ src: bgImage, width, format: "jpg", quality: 85 }),
+      ),
+    ),
+  ]);
+
+  localAvifSrcset = avifImgs
+    .map((img, i) => `${img.src} ${effectiveWidths[i]}w`)
+    .join(", ");
+  localWebpSrcset = webpImgs
+    .map((img, i) => `${img.src} ${effectiveWidths[i]}w`)
+    .join(", ");
+  localJpgSrcset = jpgImgs
+    .map((img, i) => `${img.src} ${effectiveWidths[i]}w`)
+    .join(", ");
+}
 
 const wrapperClasses = [
   "subpage-hero",
@@ -43,14 +96,51 @@ const wrapperClasses = [
 
 <header class={wrapperClasses}>
   {
-    bgImage && (
-      <Image
-        src={bgImage}
-        alt={bgAlt}
+    hasSanityBg && sanityBgImage ? (
+      <SanityImage
+        image={sanityBgImage}
+        alt={resolvedSanityAlt}
         class="subpage-hero__bg-img"
-        aria-hidden={bgAlt ? undefined : "true"}
+        widths={HERO_WIDTHS}
+        sizes="100vw"
+        layout="full-width"
+        media={DESKTOP_MEDIA}
+        priority={true}
+        aria-hidden={resolvedSanityAlt ? undefined : "true"}
       />
-    )
+    ) : bgImage ? (
+      <picture style="display: contents;">
+        <source
+          media={DESKTOP_MEDIA}
+          type="image/avif"
+          srcset={localAvifSrcset}
+          sizes="100vw"
+        />
+        <source
+          media={DESKTOP_MEDIA}
+          type="image/webp"
+          srcset={localWebpSrcset}
+          sizes="100vw"
+        />
+        <source
+          media={DESKTOP_MEDIA}
+          type="image/jpeg"
+          srcset={localJpgSrcset}
+          sizes="100vw"
+        />
+        <img
+          src={TRANSPARENT_PIXEL}
+          alt={bgAlt}
+          width={bgImage.width}
+          height={bgImage.height}
+          class="subpage-hero__bg-img"
+          loading="eager"
+          decoding="sync"
+          fetchpriority="high"
+          aria-hidden={bgAlt ? undefined : "true"}
+        />
+      </picture>
+    ) : null
   }
 
   <div class="subpage-hero__content">

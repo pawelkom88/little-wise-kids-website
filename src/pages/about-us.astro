@@ -3,16 +3,20 @@ export const prerender = true;
 import "./about-us.css";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/layout/Container.astro";
-import Icon from "../components/icons/Icon.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
 import PortableContent from "../components/content/PortableContent.astro";
 import SanityImage from "../components/media/SanityImage.astro";
+import OptimizedImage from "../components/media/OptimizedImage.astro";
 import { Image } from "astro:assets";
-import { getAboutPage, getBusinessDetails, urlFor } from "../utils/sanity";
+import { getAboutPage, getBusinessDetails } from "../utils/sanity";
+import { getHeroPreloadImage } from "../components/media/preload";
 import type { SeoConfig } from "../lib/seo/types";
 import { buildPersonSchema } from "../lib/seo/buildPersonSchema";
 
-import heroBg from "../assets/images/littlewisekids-outdoor-hero-image.webp";
+import heroBg from "../assets/images/nursery/little-wise-kids-hero-woodland-river.jpg";
+import commitmentFallbackImg from "../assets/images/nursery/little-wise-kids-about-home-from-home-care.jpg";
+import environmentFallbackImg from "../assets/images/nursery/little-wise-kids-about-montessori-atelier.jpg";
+import educatorsFallbackImg from "../assets/images/nursery/little-wise-kids-about-educator-woodland-circle.jpg";
 import heroVideoMp4 from "../assets/videos/littlewisekids-hero-mobile.mp4?url";
 import heroVideoWebm from "../assets/videos/littlewisekids-hero-mobile.webm?url";
 import "../components/media/VideoModal.css";
@@ -37,9 +41,11 @@ const founderName = aboutPage.founderName || "Lukeba";
 const founderRole = aboutPage.founderRole || "Founder & Early Years Educator";
 const founderQuote = aboutPage.founderQuote || aboutPage.founderTestimonial || "Today, I bring together strategic thinking, emotional intelligence and a deep respect for children’s individuality. At Little Wise Kids, I blend structure with warmth, curiosity with care, and high expectations with a truly nurturing approach.";
 
-const posterUrl = aboutPage.leadershipImage?.asset?._ref
-  ? urlFor(aboutPage.leadershipImage).width(800).url()
-  : "/images/littlewisekids-hero-poster.jpg";
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: aboutPage.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
 
 const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, "") : "https://littlewisekids.co.uk";
 const seoTitle = `${aboutPage.heroTitleLineOne || "Child-Led Childcare"} ${aboutPage.heroTitleLineTwo || "in Easton"} | Little Wise Kids`;
@@ -73,7 +79,7 @@ const learningFoundations = [
 ] as const;
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="about-page">
     <section id="about-us" class="lwk-about" aria-labelledby="about-page-title">
       <SubpageHero 
@@ -83,6 +89,7 @@ const learningFoundations = [
         titleLineOne={aboutPage.heroTitleLineOne}
         titleLineTwo={aboutPage.heroTitleLineTwo}
         bgImage={heroBg}
+        sanityBgImage={aboutPage.heroImage}
       >
         <PortableContent value={aboutPage.heroParagraphs} />
       </SubpageHero>
@@ -103,15 +110,31 @@ const learningFoundations = [
                   tabindex="0"
                   data-video-trigger
                 >
+                  {aboutPage.leadershipImage?.asset?._ref ? (
+                    <SanityImage
+                      image={aboutPage.leadershipImage}
+                      alt={aboutPage.leadershipImage.altText || `${founderName}, ${founderRole}`}
+                      class="lwk-about__founder-poster"
+                      widths={[480, 768, 1024, 1440]}
+                      sizes="(min-width: 64rem) 560px, 100vw"
+                      layout="constrained"
+                    />
+                  ) : (
+                    <img
+                      src="/images/littlewisekids-hero-poster.jpg"
+                      alt={`${founderName}, ${founderRole}`}
+                      class="lwk-about__founder-poster"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
                   <video
                     class="hero-video-preview"
-                    autoplay
                     loop
                     muted
                     playsinline
                     webkit-playsinline
-                    preload="metadata"
-                    poster={posterUrl}
+                    preload="none"
                     data-preview-video
                   >
                     <source src={heroVideoMp4} type="video/mp4" />
@@ -154,7 +177,7 @@ const learningFoundations = [
                       controls
                       playsinline
                       webkit-playsinline
-                      preload="metadata"
+                      preload="none"
                       data-modal-video
                     >
                       <source src={heroVideoMp4} type="video/mp4" />
@@ -245,9 +268,9 @@ const learningFoundations = [
                         <Image
                           src={point.image}
                           alt={point.alt}
-                          width={256}
-                          height={256}
-                          quality={100}
+                          width={128}
+                          height={128}
+                          densities={[1, 2]}
                         />
                       </span>
 
@@ -281,21 +304,25 @@ const learningFoundations = [
                 </div>
               </div>
 
-              <div class="lwk-about__media" aria-hidden="true">
+              <div class="lwk-about__media">
                 {aboutPage.commitmentImage?.asset?._ref ? (
                   <SanityImage
                     image={aboutPage.commitmentImage}
                     alt={aboutPage.commitmentImage.altText ?? ""}
                     class="lwk-about__image"
-                    widths={[320, 480, 640, 800]}
+                    widths={[480, 768, 1024, 1440]}
                     sizes="(min-width: 72rem) 560px, 100vw"
                     layout="constrained"
                   />
                 ) : (
-                  <span class="lwk-about__media-placeholder">
-                    <Icon name="heartSmile" size={44} />
-                    <span>Home-from-home image</span>
-                  </span>
+                  <OptimizedImage
+                    src={commitmentFallbackImg}
+                    alt="Smiling nursery educator warmly cuddling two resting toddlers on a soft sofa in a bright, calm nursery room"
+                    class="lwk-about__image"
+                    widths={[480, 768, 1024, 1440]}
+                    sizes="(min-width: 72rem) 560px, 100vw"
+                    layout="constrained"
+                  />
                 )}
               </div>
             </div>
@@ -324,21 +351,25 @@ const learningFoundations = [
                 </div>
               </div>
 
-              <div class="lwk-about__media" aria-hidden="true">
+              <div class="lwk-about__media">
                 {aboutPage.environmentImage?.asset?._ref ? (
                   <SanityImage
                     image={aboutPage.environmentImage}
                     alt={aboutPage.environmentImage.altText ?? ""}
                     class="lwk-about__image"
-                    widths={[320, 480, 640, 800]}
+                    widths={[480, 768, 1024, 1440]}
                     sizes="(min-width: 72rem) 560px, 100vw"
                     layout="constrained"
                   />
                 ) : (
-                  <span class="lwk-about__media-placeholder">
-                    <Icon name="image" size={44} />
-                    <span>Environment image</span>
-                  </span>
+                  <OptimizedImage
+                    src={environmentFallbackImg}
+                    alt="Overhead view of a sunlit natural timber table lined with potted houseplants and wooden easels where toddlers draw with coloured pencils"
+                    class="lwk-about__image"
+                    widths={[480, 768, 1024, 1440]}
+                    sizes="(min-width: 72rem) 560px, 100vw"
+                    layout="constrained"
+                  />
                 )}
               </div>
             </div>
@@ -380,9 +411,9 @@ const learningFoundations = [
                         <Image
                           src={foundation.image}
                           alt={foundation.alt}
-                          width={256}
-                          height={256}
-                          quality={100}
+                          width={128}
+                          height={128}
+                          densities={[1, 2]}
                         />
                       </span>
 
@@ -416,21 +447,25 @@ const learningFoundations = [
                 </div>
               </div>
 
-              <div class="lwk-about__media" aria-hidden="true">
+              <div class="lwk-about__media">
                 {aboutPage.educatorsImage?.asset?._ref ? (
                   <SanityImage
                     image={aboutPage.educatorsImage}
                     alt={aboutPage.educatorsImage.altText ?? ""}
                     class="lwk-about__image"
-                    widths={[320, 480, 640, 800]}
+                    widths={[480, 768, 1024, 1440]}
                     sizes="(min-width: 72rem) 560px, 100vw"
                     layout="constrained"
                   />
                 ) : (
-                  <span class="lwk-about__media-placeholder">
-                    <Icon name="users" size={44} />
-                    <span>Team photo to be supplied</span>
-                  </span>
+                  <OptimizedImage
+                    src={educatorsFallbackImg}
+                    alt="Nursery educator sitting in a lush green woodland meadow with five toddlers gathered in a circle for outdoor stories and snacks"
+                    class="lwk-about__image"
+                    widths={[480, 768, 1024, 1440]}
+                    sizes="(min-width: 72rem) 560px, 100vw"
+                    layout="constrained"
+                  />
                 )}
               </div>
             </div>
@@ -455,6 +490,22 @@ const learningFoundations = [
       const closeButton = root.querySelector<HTMLButtonElement>("[data-video-close]");
 
       if (trigger && dialog && modalVideo && previewVideo && closeButton) {
+        const revealVideo = () => {
+          if (previewVideo.currentTime >= 0.35 && !previewVideo.paused) {
+            previewVideo.classList.add("is-playing");
+          }
+        };
+
+        previewVideo.addEventListener("timeupdate", revealVideo);
+        previewVideo.addEventListener("error", () => {
+          previewVideo.classList.remove("is-playing");
+        });
+        previewVideo.addEventListener("pause", () => {
+          if (previewVideo.currentTime < 0.35) {
+            previewVideo.classList.remove("is-playing");
+          }
+        });
+
         initialiseVideoModal({
           trigger,
           dialog,

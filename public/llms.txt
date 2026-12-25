@@ -41,6 +41,11 @@
 - [Policies & Procedures (Plain Text)](https://littlewisekids.co.uk/policies-procedures.txt)
 - [Blog (Plain Text)](https://littlewisekids.co.uk/blog.txt)
 
+## Official Profiles & Verification
+- [Instagram (@littlewisekidsuk)](https://www.instagram.com/littlewisekidsuk/)
+- [Facebook (Little Wise Kids)](https://www.facebook.com/profile.php?id=100088937473803)
+- [Ofsted Registration (URN 2821197)](https://reports.ofsted.gov.uk/provider/54/2821197)
+
 ## Agent Resources & API Discovery
 - [AI Catalog (ARD)](https://littlewisekids.co.uk/.well-known/ai-catalog.json): Agentic Resource Discovery capability manifest.
 - [API Catalog](https://littlewisekids.co.uk/.well-known/api-catalog): Automated API discovery catalog.

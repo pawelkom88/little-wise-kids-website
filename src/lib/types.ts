@@ -153,6 +153,7 @@ export interface HomePage {
   heroHeading: HeroHeading;
   heroSubtitle: string;
   heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
   primaryCtaLabel: string;
   secondaryCtaLabel: string;
   valuesIntroHeading: ValuesIntroHeading;
@@ -186,6 +187,7 @@ export interface AboutPage {
   heroTitleLineOne: string;
   heroTitleLineTwo: string;
   heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
   approachLabel: string;
   approachHeading: string;
   approachParagraphs: PortableTextBlock[];
@@ -230,6 +232,7 @@ export interface MultilingualPage {
   heroTitleLineOne: string;
   heroTitleLineTwo: string;
   heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
   philosophyLabel: string;
   philosophyHeading: string;
   philosophyParagraphs: PortableTextBlock[];
@@ -272,6 +275,7 @@ export interface HoursNutritionPage {
   heroTitleLineOne: string;
   heroTitleLineTwo: string;
   heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
   operatingHoursLabel: string;
   operatingHoursHeading: string;
   operatingHoursParagraphs: PortableTextBlock[];
@@ -286,6 +290,7 @@ export interface HoursNutritionPage {
   nurseryChefLabel: string;
   freshlyPreparedHeading: string;
   nurseryChefImage?: SanityImageField;
+  mealGallery?: ContentImage[];
   chefNote: string;
   chefHighlights: { title: string; text: string }[];
   dietaryContactCopy: string;
@@ -364,6 +369,7 @@ export interface GalleryPage {
   heroTitleLineOne: string;
   heroTitleLineTwo: string;
   heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
   heroCtaLabel: string;
   galleryIntroLabel: string;
   galleryIntroHeading: string;

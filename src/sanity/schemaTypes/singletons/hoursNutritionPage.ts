@@ -43,6 +43,14 @@ export const hoursNutritionPage = defineType({
       group: "hero",
       validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: "heroImage",
+      title: "Hero Background Image",
+      description:
+        "Optional desktop hero banner photograph. Leave blank to use the built-in default.",
+      type: "contentImage",
+      group: "hero",
+    }),
 
     defineField({
       name: "operatingHoursLabel",
@@ -187,6 +195,17 @@ export const hoursNutritionPage = defineType({
       ],
       validation: (rule) =>
         rule.required().assetRequired().error("Nursery Chef meal image is required."),
+    }),
+    defineField({
+      name: "mealGallery",
+      title: "Additional Meal Photographs",
+      description:
+        "Optional 2–3 freshly prepared meal photos shown in a compact strip below the chef feature card.",
+      type: "array",
+      group: "nurseryChef",
+      of: [{ type: "contentImage" }],
+      options: { layout: "grid" },
+      validation: (rule) => rule.max(3),
     }),
     defineField({
       name: "chefNote",

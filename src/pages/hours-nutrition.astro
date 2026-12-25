@@ -8,11 +8,13 @@ import Icon from "../components/icons/Icon.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
 import PortableContent from "../components/content/PortableContent.astro";
 import SanityImage from "../components/media/SanityImage.astro";
+import OptimizedImage from "../components/media/OptimizedImage.astro";
 import Button from "../components/ui/Button.astro";
 import { getHoursNutritionPage, getBusinessDetails } from "../lib/queries";
+import { getHeroPreloadImage } from "../components/media/preload";
 import { formatTimeRange } from "../lib/formatters";
-import heroBg from "../assets/images/littlewisekids-outdoor-hero-image.webp";
-import nurseryChefMealFallback from "../assets/images/bubble-nutrition.png";
+import heroBg from "../assets/images/nursery/little-wise-kids-hero-autumn-pumpkin-patch.jpg";
+import nurseryChefMealFallback from "../assets/images/nursery/little-wise-kids-meals-rainbow-fruit-basket.jpg";
 import "./hours-nutrition.css";
 
 // Green section icons
@@ -45,6 +47,14 @@ import playBallIcon from "../assets/icons/hours-nutrition/play-ball.png";
 
 const hoursNutritionPage = await getHoursNutritionPage();
 const businessDetails = await getBusinessDetails();
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: hoursNutritionPage.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
+const mealGalleryItems = (hoursNutritionPage.mealGallery ?? []).filter(
+  (item) => Boolean(item?.asset?._ref),
+);
 
 const sessionDetails = [
   {
@@ -190,6 +200,7 @@ const dailyRhythm = [
     canonicalPath: "/hours-nutrition",
   }}
   businessDetails={businessDetails}
+  preloadImage={heroPreload}
 >
   <article class="hours-page">
     <SubpageHero
@@ -199,6 +210,7 @@ const dailyRhythm = [
       titleLineOne={hoursNutritionPage.heroTitleLineOne}
       titleLineTwo={hoursNutritionPage.heroTitleLineTwo}
       bgImage={heroBg}
+      sanityBgImage={hoursNutritionPage.heroImage}
     >
       <PortableContent value={hoursNutritionPage.heroParagraphs} />
     </SubpageHero>
@@ -355,25 +367,25 @@ const dailyRhythm = [
               <!-- 1. Meal Image (Left side on desktop, first on mobile) -->
               <div class="chef-feature-card__media">
                 {
-                  hoursNutritionPage.nurseryChefImage?.asset ? (
+                  hoursNutritionPage.nurseryChefImage?.asset?._ref ? (
                     <SanityImage
                       image={hoursNutritionPage.nurseryChefImage}
                       alt={
                         hoursNutritionPage.nurseryChefImage.altText ||
-                        "Freshly prepared nutritious nursery meal with salmon, pasta and fresh vegetables"
+                        "Freshly prepared nutritious nursery meal with colourful seasonal fruit and vegetables"
                       }
                       class="chef-feature-card__image"
                       sizes="(min-width: 64rem) 540px, 100vw"
-                      widths={[400, 600, 800, 1000]}
-                      quality={85}
+                      widths={[480, 768, 1024, 1440]}
                     />
                   ) : (
-                    <Image
+                    <OptimizedImage
                       src={nurseryChefMealFallback}
-                      alt="Freshly prepared nutritious nursery meal featuring salmon, pasta and tomatoes"
+                      alt="Overhead view of a colourful rainbow fruit and vegetable platter with watermelon, avocado, red pepper, cucumber, grapes, blueberries, and dip in a woven basket"
                       class="chef-feature-card__image"
-                      width={800}
-                      height={600}
+                      widths={[480, 768, 1024, 1440]}
+                      sizes="(min-width: 64rem) 540px, 100vw"
+                      layout="constrained"
                     />
                   )
                 }
@@ -407,6 +419,34 @@ const dailyRhythm = [
                 </div>
               </div>
             </div>
+
+            <!-- Optional compact meal photo strip when Sanity mealGallery is populated -->
+            {
+              mealGalleryItems.length > 0 && (
+                <div
+                  class="chef-meal-strip"
+                  aria-label="Examples of freshly prepared nursery meals and snacks"
+                >
+                  {mealGalleryItems.slice(0, 3).map((meal) => (
+                    <figure class="chef-meal-strip__item">
+                      <SanityImage
+                        image={meal}
+                        alt={meal.isDecorative ? "" : meal.altText ?? ""}
+                        class="chef-meal-strip__image"
+                        widths={[320, 480, 640, 800, 1024, 1440]}
+                        sizes="(min-width: 64rem) 380px, (min-width: 48rem) 50vw, 100vw"
+                        layout="constrained"
+                      />
+                      {meal.caption && (
+                        <figcaption class="chef-meal-strip__caption">
+                          {meal.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              )
+            }
 
             <!-- 6-8. Three Equal Benefit Cards -->
             <ol

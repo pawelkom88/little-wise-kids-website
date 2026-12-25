@@ -5,11 +5,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/layout/Container.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
 import PortableContent from "../components/content/PortableContent.astro";
+import OptimizedImage from "../components/media/OptimizedImage.astro";
 import { getMultilingualPage, getBusinessDetails } from "../utils/sanity";
+import { getHeroPreloadImage } from "../components/media/preload";
 import type { SeoConfig } from "../lib/seo/types";
 import flowerImage from "../assets/images/flower-image.webp";
 import languageConnectionImage from "../assets/images/planet-english-portuguese-words.webp";
-import heroBg from "../assets/images/littlewisekids-outdoor-hero-image.webp";
+import heroBg from "../assets/images/nursery/little-wise-kids-hero-forest-stream-balance.jpg";
+import storytimeFallbackImg from "../assets/images/nursery/little-wise-kids-learning-storytime-sofa.jpg";
 import "./multilingual-learning.css";
 
 import iconCommunication from "../assets/images/icon-communication.png";
@@ -22,6 +25,11 @@ import iconCreativity from "../assets/images/icon-creativity.png";
 
 const multilingualPage = await getMultilingualPage();
 const businessDetails = await getBusinessDetails();
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: multilingualPage.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
 
 const seo: SeoConfig = {
   title: "Multilingual Early Years Learning | Little Wise Kids",
@@ -107,7 +115,7 @@ const screenFreeBenefits = multilingualPage.screenFreeBenefits.map(
 );
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="lwk-multilingual">
     <SubpageHero
       id="multilingual-page-title"
@@ -116,6 +124,7 @@ const screenFreeBenefits = multilingualPage.screenFreeBenefits.map(
       titleLineOne={multilingualPage.heroTitleLineOne}
       titleLineTwo={multilingualPage.heroTitleLineTwo}
       bgImage={heroBg}
+      sanityBgImage={multilingualPage.heroImage}
     >
       <PortableContent value={multilingualPage.heroParagraphs} />
     </SubpageHero>
@@ -272,9 +281,9 @@ const screenFreeBenefits = multilingualPage.screenFreeBenefits.map(
                           <Image
                             src={area.image}
                             alt={area.alt}
-                            width={256}
-                            height={256}
-                            quality={100}
+                            width={128}
+                            height={128}
+                            densities={[1, 2]}
                           />
                         </span>
                         <span class="lwk-multilingual__area-title">{area.title}</span>
@@ -311,25 +320,37 @@ const screenFreeBenefits = multilingualPage.screenFreeBenefits.map(
               </div>
             </div>
 
-            <div class="lwk-multilingual__list-block">
-              <h3>{multilingualPage.screenFreeBenefitsHeading}</h3>
+            <div class="lwk-multilingual__screen-free-side">
+              <figure class="lwk-multilingual__story-photo">
+                <OptimizedImage
+                  src={storytimeFallbackImg}
+                  alt="Smiling nursery educator sitting on a cozy sofa reading a large illustrated nature picture book to four toddlers gathered on the rug"
+                  widths={[480, 768, 1024, 1440]}
+                  sizes="(min-width: 64rem) 520px, 100vw"
+                  layout="constrained"
+                />
+              </figure>
 
-              <ul class="lwk-multilingual__check-list">
-                {
-                  screenFreeBenefits.map((benefit) => (
-                    <li>
-                      <span
-                        class={`lwk-multilingual__check lwk-multilingual__check--${benefit.tone}`}
-                        aria-hidden="true"
-                      >
-                        ✓
-                      </span>
+              <div class="lwk-multilingual__list-block">
+                <h3>{multilingualPage.screenFreeBenefitsHeading}</h3>
 
-                      <span>{benefit.text}</span>
-                    </li>
-                  ))
-                }
-              </ul>
+                <ul class="lwk-multilingual__check-list">
+                  {
+                    screenFreeBenefits.map((benefit) => (
+                      <li>
+                        <span
+                          class={`lwk-multilingual__check lwk-multilingual__check--${benefit.tone}`}
+                          aria-hidden="true"
+                        >
+                          ✓
+                        </span>
+
+                        <span>{benefit.text}</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
             </div>
           </div>
         </Container>

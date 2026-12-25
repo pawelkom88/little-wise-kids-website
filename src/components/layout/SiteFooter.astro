@@ -9,14 +9,19 @@ import "./SiteFooter.css";
 import type { BusinessDetails } from "../../lib/types";
 import { formatPhoneDisplay, formatPhoneHref } from "../../lib/formatters";
 import { safeExternalUrl } from "../../lib/urls.mjs";
+import { verifiedSocialLinks } from "../../config/seo";
 
 interface Props {
   businessDetails: BusinessDetails;
 }
 
 const { businessDetails } = Astro.props;
-const facebookUrl = safeExternalUrl(businessDetails.social?.facebookUrl);
-const instagramUrl = safeExternalUrl(businessDetails.social?.instagramUrl);
+const facebookUrl =
+  safeExternalUrl(businessDetails.social?.facebookUrl) ??
+  verifiedSocialLinks.facebookUrl;
+const instagramUrl =
+  safeExternalUrl(businessDetails.social?.instagramUrl) ??
+  verifiedSocialLinks.instagramUrl;
 
 const exploreLinks = [
   { label: "Home", href: "/" },
@@ -193,7 +198,7 @@ const footerTxtUrl = currentPath === "" || currentPath === "/index" ? "/index.tx
               class="lwk-footer__social-link lwk-footer__social-link--facebook"
               href={facebookUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
             >
               <Icon name="facebook" size={21} />
               <span>Facebook</span>
@@ -205,7 +210,7 @@ const footerTxtUrl = currentPath === "" || currentPath === "/index" ? "/index.tx
               class="lwk-footer__social-link lwk-footer__social-link--instagram"
               href={instagramUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
             >
               <Icon name="instagram" size={21} />
               <span>Instagram</span>

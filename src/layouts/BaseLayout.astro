@@ -8,16 +8,18 @@ import SeoHead from "../components/seo/SeoHead.astro";
 import JsonLd from "../components/seo/JsonLd.astro";
 import type { BusinessDetails } from "../lib/types";
 import type { SeoConfig } from "../lib/seo/types";
+import type { PreloadImageConfig } from "../components/media/preload";
 import { buildBusinessSchema } from "../lib/seo/buildBusinessSchema";
 import { buildPageSchema } from "../lib/seo/buildPageSchema";
 
 interface Props {
   seo: SeoConfig;
   businessDetails?: BusinessDetails;
+  preloadImage?: PreloadImageConfig;
 }
 
 const businessDetails = Astro.props.businessDetails ?? await getBusinessDetails();
-const { seo } = Astro.props;
+const { seo, preloadImage } = Astro.props;
 
 const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, "") : "https://littlewisekids.co.uk";
 let canonicalUrl: string | undefined = `${siteUrl}${seo.canonicalPath}`;
@@ -62,6 +64,18 @@ const schemaGraph = [businessSchema, ...pageSchema, ...(seo.schemas || [])];
         href="/images/littlewisekids-hero-poster.jpg"
         as="image"
         type="image/jpeg"
+        fetchpriority="high"
+      />
+    )}
+    {preloadImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={preloadImage.href}
+        imagesrcset={preloadImage.imagesrcset}
+        imagesizes={preloadImage.imagesizes}
+        media={preloadImage.media}
+        type={preloadImage.type}
         fetchpriority="high"
       />
     )}

@@ -1,5 +1,6 @@
 import type { BusinessDetails } from "../types";
 import { safeExternalUrl } from "../urls.mjs";
+import { verifiedSocialLinks } from "../../config/seo";
 
 const VERIFIED_OFSTED_URN = "2821197";
 const VERIFIED_OFSTED_URL = "https://reports.ofsted.gov.uk/provider/54/2821197";
@@ -57,8 +58,8 @@ export function buildBusinessSchema(businessDetails: BusinessDetails, siteUrl: s
       ]
     } : {}),
     "sameAs": [
-      safeExternalUrl(businessDetails.social?.facebookUrl),
-      safeExternalUrl(businessDetails.social?.instagramUrl),
+      safeExternalUrl(businessDetails.social?.facebookUrl) ?? verifiedSocialLinks.facebookUrl,
+      safeExternalUrl(businessDetails.social?.instagramUrl) ?? verifiedSocialLinks.instagramUrl,
       ofstedRecordUrl
     ].filter(Boolean),
     "identifier": {

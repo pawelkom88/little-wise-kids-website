@@ -7,7 +7,29 @@
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",
-    "run_worker_first": true
+    "run_worker_first": [
+      "/*",
+      "!/_astro/*",
+      "!/assets/*",
+      "!/images/*",
+      "!/video/*",
+      "!/og/*",
+      "!/favicon*",
+      "!/apple-touch-icon.png",
+      "!/web-app-manifest-*.png",
+      "!/site.webmanifest",
+      "!/robots.txt",
+      "!/sitemap*.xml",
+      "!/rss.xml",
+      "!/llms.txt",
+      "!/auth.md",
+      "!/search-index.json",
+      "!/.well-known/ai-catalog.json",
+      "!/.well-known/api-catalog",
+      "!/.well-known/oauth-*",
+      "!/.well-known/mcp/*",
+      "!/.well-known/agent-skills/*"
+    ]
   },
   "observability": {
     "enabled": true

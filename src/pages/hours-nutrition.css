@@ -477,6 +477,37 @@
   padding: 0.85rem 1.6rem;
 }
 
+/* Compact Meal Photo Strip */
+.chef-meal-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-m);
+}
+
+.chef-meal-strip__item {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--color-yellow) 28%, var(--color-border));
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.chef-meal-strip__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.chef-meal-strip__caption {
+  padding: var(--space-xs) var(--space-s);
+  color: var(--color-ink-soft);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-compact);
+}
+
 /* Three Equal Benefit Cards */
 .chef-benefits-grid {
   display: grid;

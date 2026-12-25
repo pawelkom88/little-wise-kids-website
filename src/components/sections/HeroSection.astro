@@ -1,8 +1,9 @@
 ---
+import { getImage } from "astro:assets";
 import Container from "../layout/Container.astro";
 import Button from "../ui/Button.astro";
 import PortableContent from "../content/PortableContent.astro";
-import { Image } from "astro:assets";
+import SanityImage from "../media/SanityImage.astro";
 import heroBgImage from "../../assets/images/littlewisekids-outdoor-hero-image.webp";
 import heroVideoMp4 from "../../assets/videos/littlewisekids-hero-mobile.mp4?url";
 import heroVideoWebm from "../../assets/videos/littlewisekids-hero-mobile.webm?url";
@@ -16,17 +17,102 @@ interface Props {
 }
 
 const { homePage } = Astro.props;
+
+const TRANSPARENT_PIXEL =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const HERO_WIDTHS = [640, 960, 1280, 1600, 1920, 2560];
+const DESKTOP_MEDIA = "(min-width: 64rem)";
+
+const hasSanityHero = Boolean(homePage.heroImage?.asset?._ref);
+
+let localAvifSrcset = "";
+let localWebpSrcset = "";
+let localJpgSrcset = "";
+
+if (!hasSanityHero) {
+  const effectiveWidths = HERO_WIDTHS.filter((w) => w <= heroBgImage.width);
+  if (effectiveWidths.length === 0) {
+    effectiveWidths.push(heroBgImage.width);
+  }
+
+  const [avifImgs, webpImgs, jpgImgs] = await Promise.all([
+    Promise.all(
+      effectiveWidths.map((width) =>
+        getImage({ src: heroBgImage, width, format: "avif", quality: 85 }),
+      ),
+    ),
+    Promise.all(
+      effectiveWidths.map((width) =>
+        getImage({ src: heroBgImage, width, format: "webp", quality: 85 }),
+      ),
+    ),
+    Promise.all(
+      effectiveWidths.map((width) =>
+        getImage({ src: heroBgImage, width, format: "jpg", quality: 85 }),
+      ),
+    ),
+  ]);
+
+  localAvifSrcset = avifImgs
+    .map((img, i) => `${img.src} ${effectiveWidths[i]}w`)
+    .join(", ");
+  localWebpSrcset = webpImgs
+    .map((img, i) => `${img.src} ${effectiveWidths[i]}w`)
+    .join(", ");
+  localJpgSrcset = jpgImgs
+    .map((img, i) => `${img.src} ${effectiveWidths[i]}w`)
+    .join(", ");
+}
 ---
 
 <section class="hero-section" aria-labelledby="hero-title">
-  <Image 
-    src={heroBgImage} 
-    alt="" 
-    class="hero-section__bg-image"
-    loading="eager"
-    fetchpriority="high"
-    aria-hidden="true"
-  />
+  {
+    hasSanityHero && homePage.heroImage ? (
+      <SanityImage
+        image={homePage.heroImage}
+        alt=""
+        class="hero-section__bg-image"
+        widths={HERO_WIDTHS}
+        sizes="100vw"
+        layout="full-width"
+        media={DESKTOP_MEDIA}
+        priority={true}
+        aria-hidden="true"
+      />
+    ) : (
+      <picture style="display: contents;">
+        <source
+          media={DESKTOP_MEDIA}
+          type="image/avif"
+          srcset={localAvifSrcset}
+          sizes="100vw"
+        />
+        <source
+          media={DESKTOP_MEDIA}
+          type="image/webp"
+          srcset={localWebpSrcset}
+          sizes="100vw"
+        />
+        <source
+          media={DESKTOP_MEDIA}
+          type="image/jpeg"
+          srcset={localJpgSrcset}
+          sizes="100vw"
+        />
+        <img
+          src={TRANSPARENT_PIXEL}
+          alt=""
+          width={heroBgImage.width}
+          height={heroBgImage.height}
+          class="hero-section__bg-image"
+          loading="eager"
+          decoding="sync"
+          fetchpriority="high"
+          aria-hidden="true"
+        />
+      </picture>
+    )
+  }
   <Container size="wide">
     <div class="hero">
       <!-- Left Column: Content -->
@@ -41,7 +127,7 @@ const { homePage } = Astro.props;
         <p class="hero-subtitle">
           {homePage.heroSubtitle}
         </p>
-        
+
         <div class="hero-paragraphs">
           <PortableContent value={homePage.heroParagraphs} />
         </div>
@@ -63,12 +149,13 @@ const { homePage } = Astro.props;
         >
           <video
             class="hero-video-preview"
-            autoplay
+            width="1280"
+            height="720"
             loop
             muted
             playsinline
             webkit-playsinline
-            preload="metadata"
+            preload="none"
             poster="/images/littlewisekids-hero-poster.jpg"
             data-preview-video
           >
@@ -114,7 +201,7 @@ const { homePage } = Astro.props;
               controls
               playsinline
               webkit-playsinline
-              preload="metadata"
+              preload="none"
               data-modal-video
             >
               <source src={heroVideoMp4} type="video/mp4" />
@@ -142,4 +229,3 @@ const { homePage } = Astro.props;
 </div>
 
 <script src="./HeroSection.ts"></script>
-

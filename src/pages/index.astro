@@ -6,10 +6,17 @@ import ValuesSection from "../components/sections/Values/ValuesSection.astro";
 import FaqSection from "../components/sections/FaqSection.astro";
 import GallerySection from "../components/sections/GallerySection.astro";
 import { getHomePage, getBusinessDetails } from "../utils/sanity";
+import { getHeroPreloadImage } from "../components/media/preload";
+import heroBgImage from "../assets/images/littlewisekids-outdoor-hero-image.webp";
 import type { SeoConfig } from "../lib/seo/types";
 
 const homePage = await getHomePage();
 const businessDetails = await getBusinessDetails();
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: homePage.heroImage,
+  localImage: heroBgImage,
+  media: "(min-width: 64rem)",
+});
 
 const seo: SeoConfig = {
   title: "Childcare in Easton, Bristol BS5 | Little Wise Kids",
@@ -18,7 +25,7 @@ const seo: SeoConfig = {
 };
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <div class="sr-only">Screen-free, child-led childcare in Easton, Bristol BS5.</div>
   <HeroSection homePage={homePage} businessDetails={businessDetails} />
   <div class="lwk-cv-auto">

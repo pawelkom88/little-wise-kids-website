@@ -63,6 +63,14 @@ export const homePage = defineType({
       group: "hero",
       validation: (rule) => rule.required().max(30),
     }),
+    defineField({
+      name: "heroImage",
+      title: "Hero Background Image",
+      description:
+        "Optional desktop hero background photograph. Leave blank to use the built-in default.",
+      type: "contentImage",
+      group: "hero",
+    }),
 
     // Values Intro
     defineField({

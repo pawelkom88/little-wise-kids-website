@@ -224,6 +224,30 @@
   justify-self: center;
 }
 
+.lwk-multilingual__screen-free-side {
+  display: grid;
+  gap: var(--space-l);
+  min-width: 0;
+}
+
+.lwk-multilingual__story-photo {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--color-yellow) 36%, var(--color-border));
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.lwk-multilingual__story-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
 .lwk-multilingual__eyfs-layout {
   display: flex;
   flex-direction: column;

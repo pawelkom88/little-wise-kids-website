@@ -52,6 +52,16 @@ function applyStandardHeaders(headers: Headers, pathname: string): void {
   }
 }
 
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ");
+}
+
 async function handleSearchRequest(
   request: Request,
   url: URL,
@@ -104,9 +114,9 @@ async function handleSearchRequest(
   } else {
     for (const { entry } of scored) {
       const fullUrl = new URL(entry.url, url.origin).toString();
-      lines.push(`- [${entry.title}](${fullUrl})`);
+      lines.push(`- [${decodeHtmlEntities(entry.title)}](${fullUrl})`);
       if (entry.description) {
-        lines.push(`  ${entry.description}`);
+        lines.push(`  ${decodeHtmlEntities(entry.description)}`);
       }
     }
   }
@@ -149,6 +159,15 @@ export default {
     }
 
     const url = new URL(request.url);
+    if (
+      url.protocol === "http:" &&
+      url.hostname !== "localhost" &&
+      url.hostname !== "127.0.0.1"
+    ) {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+
     const { pathname } = url;
     const isReadMethod = request.method === "GET" || request.method === "HEAD";
 
@@ -216,6 +235,12 @@ export default {
     applyStandardHeaders(headers, pathname);
 
     const contentType = headers.get("content-type") || "";
+    if (
+      contentType.toLowerCase().includes("text/html") &&
+      !contentType.toLowerCase().includes("charset=")
+    ) {
+      headers.set("Content-Type", "text/html; charset=utf-8");
+    }
     if (mdAssetPath && (contentType.includes("text/html") || contentType.includes("text/markdown"))) {
       headers.set("Cache-Control", "private, no-cache");
       appendVaryAccept(headers);

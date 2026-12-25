@@ -4,13 +4,16 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 
 const builder = createImageUrlBuilder(sanityClient);
 
+const TRANSPARENT_PIXEL =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 interface SanityImageAsset {
   _ref: string;
   _type: "reference";
 }
 
-interface SanityImageObject {
-  _type: string;
+export interface SanityImageObject {
+  _type?: string;
   asset: SanityImageAsset;
   crop?: { bottom: number; left: number; right: number; top: number };
   hotspot?: { height: number; width: number; x: number; y: number };
@@ -26,80 +29,113 @@ interface Props {
   sizes?: string;
   layout?: "full-width" | "constrained" | "fixed";
   priority?: boolean;
+  loading?: "eager" | "lazy";
+  decoding?: "sync" | "async" | "auto";
+  fetchpriority?: "high" | "low" | "auto";
+  media?: string;
   class?: string;
   fit?: "max" | "min" | "clip" | "crop" | "fill" | "scale";
   quality?: number;
+  "aria-hidden"?: boolean | "true" | "false";
 }
 
 const {
   image,
   alt,
-  widths = [320, 480, 640, 800, 1024, 1280, 1600],
+  widths = [320, 480, 640, 800, 1024, 1440, 1600],
   sizes,
   layout = "constrained",
   priority = false,
+  loading: loadingProp,
+  decoding: decodingProp,
+  fetchpriority: fetchpriorityProp,
+  media,
   class: className,
   fit = "max",
-  quality = 75,
+  quality = 85,
+  "aria-hidden": ariaHidden,
 } = Astro.props;
 
 const assetRef = image?.asset?._ref;
 const validRef = /^image-[A-Za-z0-9]+-\d+x\d+-[a-z]+$/.test(assetRef ?? "");
 
-let srcset = "";
+let autoSrcset = "";
 let fallbackUrl = "";
 let intrinsicWidth = 0;
 let intrinsicHeight = 0;
 
 if (validRef && image?.asset?._ref) {
-  const base = builder.image(image).format("webp").quality(quality).fit(fit);
-
   const match = image.asset._ref.match(/^image-[A-Za-z0-9]+-(\d+)x(\d+)-[a-z]+$/);
   if (match) {
     intrinsicWidth = parseInt(match[1], 10);
     intrinsicHeight = parseInt(match[2], 10);
   }
 
-  const srcsetParts: string[] = [];
-  for (const w of widths) {
-    if (w <= intrinsicWidth) {
-      srcsetParts.push(`${base.width(w).url()} ${w}w`);
-    }
+  const effectiveWidths = widths.filter((w) => !intrinsicWidth || w <= intrinsicWidth);
+  if (effectiveWidths.length === 0 && intrinsicWidth > 0) {
+    effectiveWidths.push(intrinsicWidth);
   }
-  srcset = srcsetParts.join(", ");
+
+  const base = builder
+    .image(image)
+    .auto("format")
+    .quality(quality)
+    .fit(fit);
+
+  autoSrcset = effectiveWidths
+    .map((w) => `${base.width(w).url()} ${w}w`)
+    .join(", ");
 
   const defaultWidth = Math.min(intrinsicWidth || 800, 800);
   fallbackUrl = base.width(defaultWidth).url();
 }
 
-const aspectRatio = intrinsicWidth && intrinsicHeight
-  ? intrinsicWidth / intrinsicHeight
-  : undefined;
+const aspectRatio =
+  intrinsicWidth && intrinsicHeight ? intrinsicWidth / intrinsicHeight : undefined;
 
-const defaultSizes = layout === "full-width"
-  ? "(min-width: 72rem) 1120px, 100vw"
-  : layout === "fixed"
-    ? `${intrinsicWidth}px`
-    : "(min-width: 72rem) 800px, 100vw";
+const defaultSizes =
+  layout === "full-width"
+    ? "100vw"
+    : layout === "fixed"
+      ? `${intrinsicWidth}px`
+      : "(min-width: 72rem) 800px, 100vw";
 const resolvedSizes = sizes ?? defaultSizes;
 
-const loading = priority ? "eager" : "lazy";
-const fetchpriority = priority ? "high" : undefined;
-const decoding = priority ? "sync" : "async";
+const resolvedLoading = priority ? "eager" : (loadingProp ?? "lazy");
+const resolvedDecoding = priority ? "sync" : (decodingProp ?? "async");
+const resolvedFetchpriority = priority
+  ? "high"
+  : resolvedLoading === "lazy" && fetchpriorityProp === "high"
+    ? undefined
+    : fetchpriorityProp;
 ---
 
 {validRef ? (
-  <img
-    src={fallbackUrl}
-    srcset={srcset || undefined}
-    sizes={resolvedSizes}
-    alt={alt ?? ""}
-    loading={loading}
-    decoding={decoding}
-    fetchpriority={fetchpriority}
-    class={className}
-    style={aspectRatio && layout !== "fixed" ? { aspectRatio: `${intrinsicWidth}/${intrinsicHeight}`, width: "100%", height: "auto" } : undefined}
-    width={intrinsicWidth || undefined}
-    height={intrinsicHeight || undefined}
-  />
+  <picture style="display: contents;">
+    {media && autoSrcset && (
+      <source
+        media={media}
+        srcset={autoSrcset}
+        sizes={resolvedSizes}
+      />
+    )}
+    <img
+      src={media ? TRANSPARENT_PIXEL : fallbackUrl}
+      srcset={media ? undefined : autoSrcset || undefined}
+      sizes={media ? undefined : resolvedSizes}
+      alt={alt ?? ""}
+      loading={resolvedLoading}
+      decoding={resolvedDecoding}
+      fetchpriority={resolvedFetchpriority}
+      class={className}
+      aria-hidden={ariaHidden}
+      style={
+        aspectRatio && layout !== "fixed" && !media
+          ? { aspectRatio: `${intrinsicWidth}/${intrinsicHeight}`, width: "100%", height: "auto" }
+          : undefined
+      }
+      width={intrinsicWidth || undefined}
+      height={intrinsicHeight || undefined}
+    />
+  </picture>
 ) : null}

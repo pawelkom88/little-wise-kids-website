@@ -12,3 +12,8 @@ export const defaultSeoConfig = {
   siteName: "Little Wise Kids",
   type: "website",
 };
+
+export const verifiedSocialLinks = {
+  facebookUrl: "https://www.facebook.com/profile.php?id=100088937473803",
+  instagramUrl: "https://www.instagram.com/littlewisekidsuk/",
+} as const;

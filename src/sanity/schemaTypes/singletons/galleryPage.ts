@@ -34,6 +34,13 @@ export const galleryPage = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "heroImage",
+      title: "Hero Background Image",
+      description:
+        "Optional desktop hero banner photograph. Leave blank to use the built-in default.",
+      type: "contentImage",
+    }),
+    defineField({
       name: "heroCtaLabel",
       title: "Hero CTA Label",
       description: "Label for the hero CTA button.",

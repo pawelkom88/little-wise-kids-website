@@ -59,6 +59,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (contentType.includes("text/html")) {
     const headers = new Headers(response.headers);
+    if (!contentType.toLowerCase().includes("charset=")) {
+      headers.set("Content-Type", "text/html; charset=utf-8");
+    }
     appendVaryAccept(headers);
     return new Response(response.body, {
       status: response.status,

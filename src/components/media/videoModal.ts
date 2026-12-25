@@ -139,18 +139,48 @@ export function initialiseVideoModal({
 
   dialog.addEventListener("close", completeClose);
 
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry) return;
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
 
-      if (entry.isIntersecting && !dialog.open) {
-        void safelyPlay(previewVideo, "Preview video");
-      } else {
-        previewVideo.pause();
-      }
-    },
-    { threshold: 0.05 },
-  );
+  if (!prefersReducedMotion) {
+    const startPreviewObserver = (): void => {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry) return;
 
-  observer.observe(previewVideo);
+          if (entry.isIntersecting && !dialog.open) {
+            void safelyPlay(previewVideo, "Preview video");
+          } else {
+            previewVideo.pause();
+          }
+        },
+        { threshold: 0.05 },
+      );
+
+      observer.observe(previewVideo);
+    };
+
+    const interactionEvents = [
+      "pointerdown",
+      "pointermove",
+      "touchstart",
+      "scroll",
+      "keydown",
+    ] as const;
+
+    const onFirstInteraction = (): void => {
+      interactionEvents.forEach((evt) =>
+        window.removeEventListener(evt, onFirstInteraction),
+      );
+      startPreviewObserver();
+    };
+
+    interactionEvents.forEach((evt) =>
+      window.addEventListener(evt, onFirstInteraction, {
+        once: true,
+        passive: true,
+      }),
+    );
+  }
 }

@@ -1,16 +1,35 @@
 ---
+import type { ImageMetadata } from "astro";
 import Icon from "../icons/Icon.astro";
 import Section from "../layout/Section.astro";
 import SanityImage from "../media/SanityImage.astro";
+import OptimizedImage from "../media/OptimizedImage.astro";
 import GalleryLightbox from "../ui/GalleryLightbox.astro";
 import "./GallerySection.css";
 import type { HomePage, GalleryPhoto, StrictImage } from "../../lib/types";
 
-interface HomeGalleryImage {
+import fallbackWaterfall from "../../assets/images/nursery/little-wise-kids-hero-woodland-waterfall.jpg";
+import fallbackRiver from "../../assets/images/nursery/little-wise-kids-hero-woodland-river.jpg";
+import fallbackMeals from "../../assets/images/nursery/little-wise-kids-meals-rainbow-fruit-basket.jpg";
+import fallbackStorytime from "../../assets/images/nursery/little-wise-kids-learning-storytime-sofa.jpg";
+import fallbackAtelier from "../../assets/images/nursery/little-wise-kids-about-montessori-atelier.jpg";
+import fallbackStream from "../../assets/images/nursery/little-wise-kids-hero-forest-stream-balance.jpg";
+
+interface SanityHomeGalleryImage {
+  kind: "sanity";
   image: StrictImage;
   alt: string;
   label: string;
 }
+
+interface LocalHomeGalleryImage {
+  kind: "local";
+  src: ImageMetadata;
+  alt: string;
+  label: string;
+}
+
+type HomeGalleryImage = SanityHomeGalleryImage | LocalHomeGalleryImage;
 
 interface Props {
   homePage: HomePage;
@@ -19,18 +38,69 @@ interface Props {
 
 const { homePage, photos = [] } = Astro.props;
 
-const inlineImages: HomeGalleryImage[] = (homePage.galleryImages ?? []).map((img) => ({
-  image: img,
-  alt: img.altText,
-  label: img.caption ?? "",
-}));
+const localFallbackPhotos: LocalHomeGalleryImage[] = [
+  {
+    kind: "local",
+    src: fallbackWaterfall,
+    alt: "Five young children standing side by side at a wooden railing overlooking a sunlit woodland waterfall surrounded by lush green foliage",
+    label: "Outdoor Learning Experience",
+  },
+  {
+    kind: "local",
+    src: fallbackMeals,
+    alt: "Overhead view of a colourful rainbow fruit and vegetable platter with watermelon, avocado, red pepper, cucumber, grapes, blueberries, and dip in a woven basket",
+    label: "Nutrition and Mealtimes",
+  },
+  {
+    kind: "local",
+    src: fallbackStorytime,
+    alt: "Smiling nursery educator sitting on a cozy sofa reading a large illustrated nature picture book to four toddlers gathered on the rug",
+    label: "Language Immersion",
+  },
+  {
+    kind: "local",
+    src: fallbackRiver,
+    alt: "Two toddlers standing together by a sunlit spring woodland river beneath a lush green tree canopy",
+    label: "Woodland Adventures",
+  },
+  {
+    kind: "local",
+    src: fallbackAtelier,
+    alt: "Overhead view of a sunlit natural timber table lined with potted houseplants and wooden easels where toddlers draw with coloured pencils",
+    label: "Creative Play",
+  },
+  {
+    kind: "local",
+    src: fallbackStream,
+    alt: "Young child balancing on a low mossy tree branch overlooking a sunlit woodland stream in dappled forest light",
+    label: "Nature and Discovery",
+  },
+];
 
-const hasInline = inlineImages.length > 0;
-const sourcePhotos = hasInline ? inlineImages : photos.map((p) => ({
-  image: p.image,
-  alt: p.image.altText ?? "",
-  label: p.publicCaption ?? "",
-}));
+const inlineImages: SanityHomeGalleryImage[] = (homePage.galleryImages ?? [])
+  .filter((img) => Boolean(img?.asset?._ref))
+  .map((img) => ({
+    kind: "sanity",
+    image: img,
+    alt: img.altText,
+    label: img.caption ?? "",
+  }));
+
+const sanityPhotos: SanityHomeGalleryImage[] = photos
+  .filter((p) => Boolean(p?.image?.asset?._ref))
+  .map((p) => ({
+    kind: "sanity",
+    image: p.image,
+    alt: p.image.altText ?? "",
+    label: p.publicCaption ?? "",
+  }));
+
+const sourcePhotos: HomeGalleryImage[] =
+  inlineImages.length > 0
+    ? inlineImages
+    : sanityPhotos.length > 0
+      ? sanityPhotos
+      : localFallbackPhotos;
 
 const toneOptions = ["green", "purple", "blue", "yellow"] as const;
 const iconOptions = ["heart", "palette", "star", "book", "users"] as const;
@@ -96,6 +166,11 @@ const hasPhotos = flatPhotos.length > 0;
               >
                 {page.photos.map((photo, photoIndex) => {
                   const globalIndex = pageIndex * pageSize + photoIndex;
+                  const isLargeCard = photoIndex === 0;
+                  const cardSizes = isLargeCard
+                    ? "(min-width: 86rem) 860px, (min-width: 48rem) 65vw, 100vw"
+                    : "(min-width: 86rem) 560px, (min-width: 48rem) 42vw, 100vw";
+                  const cardWidths = [320, 480, 640, 800, 1024, 1440];
 
                   return (
                     <figure
@@ -109,36 +184,48 @@ const hasPhotos = flatPhotos.length > 0;
                       data-card-index={photoIndex + 1}
                       data-lightbox-trigger
                       data-index={globalIndex}
-                    tabindex="0"
-                    role="button"
-                    aria-label={`View ${photo.label || 'photo'} full screen, photo ${globalIndex + 1} of ${flatPhotos.length}`}
-                  >
-                    <SanityImage
-                      image={photo.image}
-                      alt={photo.alt}
-                      widths={[480, 640, 800, 1200]}
-                      sizes="(min-width: 72rem) 360px, (min-width: 48rem) 50vw, 100vw"
-                      layout="constrained"
-                    />
+                      tabindex="0"
+                      role="button"
+                      aria-label={`View ${photo.label || "photo"} full screen, photo ${globalIndex + 1} of ${flatPhotos.length}`}
+                    >
+                      {photo.kind === "sanity" ? (
+                        <SanityImage
+                          image={photo.image}
+                          alt={photo.alt}
+                          widths={cardWidths}
+                          sizes={cardSizes}
+                          layout="constrained"
+                          fetchpriority={pageIndex > 0 ? "low" : undefined}
+                        />
+                      ) : (
+                        <OptimizedImage
+                          src={photo.src}
+                          alt={photo.alt}
+                          widths={cardWidths}
+                          sizes={cardSizes}
+                          layout="constrained"
+                          fetchpriority={pageIndex > 0 ? "low" : undefined}
+                        />
+                      )}
 
-                    {photo.label && (
-                    <figcaption class="lwk-gallery__label">
-                      <span
-                        class={`lwk-gallery__label-icon lwk-gallery__label-icon--${photo.tone}`}
-                        aria-hidden="true"
-                      >
-                        <Icon name={photo.icon} size={21} />
-                      </span>
+                      {photo.label && (
+                      <figcaption class="lwk-gallery__label">
+                        <span
+                          class={`lwk-gallery__label-icon lwk-gallery__label-icon--${photo.tone}`}
+                          aria-hidden="true"
+                        >
+                          <Icon name={photo.icon} size={21} />
+                        </span>
 
-                      <span>{photo.label}</span>
-                    </figcaption>
-                    )}
-                  </figure>
-                );
-              })}
-            </div>
-          );
-        })
+                        <span>{photo.label}</span>
+                      </figcaption>
+                      )}
+                    </figure>
+                  );
+                })}
+              </div>
+            );
+          })
         }
       </div>
     </div>
