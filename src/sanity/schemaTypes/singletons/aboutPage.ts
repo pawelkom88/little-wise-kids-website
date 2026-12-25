@@ -296,10 +296,11 @@ export const aboutPage = defineType({
     }),
     defineField({
       name: "founderTestimonial",
-      title: "Founder Testimonial / Quote",
-      description: "Testimonial quote displayed under the founder video card.",
+      title: "Founder Testimonial / Quote (Legacy)",
+      description: "Legacy duplicate of Founder Statement / Quote (hidden in Studio).",
       type: "text",
       group: "leadership",
+      hidden: true,
     }),
   ],
 });

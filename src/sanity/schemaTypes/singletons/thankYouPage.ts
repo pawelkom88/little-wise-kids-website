@@ -36,9 +36,9 @@ export const thankYouPage = defineType({
     defineField({
       name: "primaryCtaLabel",
       title: "Primary CTA Label",
-      description: "Text for the 'Return Home' button.",
+      description: "Text for the primary Welcome Pack CTA button (e.g. 'Download Welcome Pack').",
       type: "string",
-      validation: (rule) => rule.required().max(30),
+      validation: (rule) => rule.required().max(40),
     }),
     defineField({
       name: "secondaryCtaLabel",

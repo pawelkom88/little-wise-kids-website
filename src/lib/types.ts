@@ -138,6 +138,7 @@ export interface FeatureSlot {
 export interface StepSlot {
   title: string;
   description: string;
+  image?: ContentImage;
   alt?: string;
 }
 
@@ -261,7 +262,7 @@ export interface MultilingualPage {
   screenFreeBenefitsHeading: string;
   screenFreeBenefits: string[];
   screenFreeImage?: ContentImage;
-  closingNote: string;
+  closingNote?: string;
 }
 
 export interface SanityImageField {
@@ -373,13 +374,97 @@ export interface GalleryPage {
   heroTitleLineTwo: string;
   heroParagraphs: PortableTextBlock[];
   heroImage?: ContentImage;
-  heroCtaLabel: string;
+  heroCtaLabel?: string;
   galleryIntroLabel: string;
   galleryIntroHeading: string;
   galleryIntroCopy: PortableTextBlock[];
-  finalCtaHeading: string;
-  finalCtaCopy: PortableTextBlock[];
-  finalCtaLabel: string;
+  finalCtaHeading?: string;
+  finalCtaCopy?: PortableTextBlock[];
+  finalCtaLabel?: string;
+}
+
+export interface FeeDriverItem {
+  title: string;
+  description: string;
+}
+
+export interface FeesFundingPage {
+  heroEyebrow?: string;
+  heroTitleLineOne: string;
+  heroTitleLineTwo: string;
+  heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
+  basicsLabel: string;
+  basicsHeading: string;
+  basicsLead?: string;
+  feeDrivers: FeeDriverItem[];
+  promiseLabel: string;
+  promiseHeading: string;
+  promiseCopy: string;
+  promisePoints?: string[];
+  optionsLabel?: string;
+  optionsHeading?: string;
+  welcomePackCardHeading?: string;
+  welcomePackCardCopy?: string;
+  welcomePackCardCtaLabel?: string;
+  ctaEyebrow?: string;
+  ctaHeading: string;
+  ctaCopy: string;
+  ctaLabel: string;
+  ctaHref: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+}
+
+export interface PoliciesPage {
+  heroEyebrow?: string;
+  heroTitleLineOne: string;
+  heroTitleLineTwo: string;
+  heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
+  explorerEyebrow?: string;
+  explorerHeading?: string;
+  explorerLead?: string;
+  calloutEyebrow?: string;
+  calloutTitle: string;
+  calloutCopy: string;
+  calloutCtaLabel: string;
+  calloutCtaHref?: string;
+}
+
+export interface OnboardingStepItem {
+  title: string;
+  description: string;
+}
+
+export interface WelcomePackPage {
+  heroEyebrow?: string;
+  heroTitleLineOne: string;
+  heroTitleLineTwo: string;
+  heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
+  introEyebrow?: string;
+  introHeading?: string;
+  introLead?: string;
+  downloadAllLabel: string;
+  downloadAllZip?: { asset: { _ref: string; _type: "reference" } };
+  downloadAllZipUrl?: string;
+  downloadAllZipSize?: number;
+  jumpToFormsLabel?: string;
+  onboardingSteps?: OnboardingStepItem[];
+  returnCardEyebrow?: string;
+  contactEmail?: string;
+  contactNote: string;
+  formsSectionBadge?: string;
+  formsSectionHeading?: string;
+  formsSectionIntro?: string;
+  guidesSectionBadge?: string;
+  guidesSectionHeading?: string;
+  guidesSectionIntro?: string;
+  policiesBannerEyebrow?: string;
+  policiesBannerHeading?: string;
+  policiesBannerCopy?: string;
+  policiesBannerCtaLabel?: string;
 }
 
 export interface ContactPage {
@@ -393,7 +478,7 @@ export interface ContactPage {
   introduction: PortableTextBlock[];
   nextStepsLabel: string;
   nextStepsHeading: string;
-  nextStepsParagraphs: PortableTextBlock[];
+  nextStepsParagraphs?: PortableTextBlock[];
   receiveEnquiryStep: StepSlot;
   getInTouchStep: StepSlot;
   helpWithNextStepsStep: StepSlot;

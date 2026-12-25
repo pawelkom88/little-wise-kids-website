@@ -80,7 +80,7 @@ const sessionDetails = [
   },
 ] as const;
 
-const nutritionHighlights = [
+const defaultNutritionHighlights = [
   {
     icon: wellbeingHeartIcon,
     title: "Wellbeing",
@@ -108,7 +108,17 @@ const nutritionHighlights = [
   },
 ];
 
-const chefHighlights = [
+const nutritionHighlights = hoursNutritionPage.nutritionChecklist?.length
+  ? hoursNutritionPage.nutritionChecklist.map((item, index) => ({
+      icon: defaultNutritionHighlights[
+        index % defaultNutritionHighlights.length
+      ].icon,
+      title: item.title,
+      text: item.text,
+    }))
+  : defaultNutritionHighlights;
+
+const defaultChefHighlights = [
   {
     icon: tryTastesBowlIcon,
     title: "Try new tastes",
@@ -125,6 +135,28 @@ const chefHighlights = [
     text: "Mealtimes are a time to connect, chat and share with friends.",
   },
 ];
+
+const chefHighlights = hoursNutritionPage.chefHighlights?.length
+  ? hoursNutritionPage.chefHighlights.map((item, index) => ({
+      icon: defaultChefHighlights[index % defaultChefHighlights.length].icon,
+      title: item.title,
+      text: item.text,
+    }))
+  : defaultChefHighlights;
+
+const rawNutritionHeading =
+  hoursNutritionPage.nutritionStatement?.trim() ||
+  hoursNutritionPage.nutritionHeading?.trim() ||
+  "Thriving minds start with nourished bodies.";
+const nutritionHeadingWords = rawNutritionHeading.split(/\s+/);
+const nutritionHeadingPrefix =
+  nutritionHeadingWords.length > 2
+    ? `${nutritionHeadingWords.slice(0, -2).join(" ")} `
+    : "";
+const nutritionHeadingAccent =
+  nutritionHeadingWords.length > 2
+    ? nutritionHeadingWords.slice(-2).join(" ")
+    : rawNutritionHeading;
 
 const dailyRhythm = [
   {
@@ -318,7 +350,7 @@ const dailyRhythm = [
                     </p>
 
                     <h2 id="nutrition-title" class="nutrition-section__heading">
-                      Thriving minds start with <span>nourished bodies.</span>
+                      {nutritionHeadingPrefix}<span>{nutritionHeadingAccent}</span>
                     </h2>
                   </div>
                 </header>

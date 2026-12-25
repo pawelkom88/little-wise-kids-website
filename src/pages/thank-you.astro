@@ -10,6 +10,10 @@ import type { SeoConfig } from "../lib/seo/types";
 
 const thankYouPage = await getThankYouPage();
 const businessDetails = await getBusinessDetails();
+const thankYouTitle =
+  [thankYouPage.heroTitleLineOne, thankYouPage.heroTitleLineTwo]
+    .filter(Boolean)
+    .join(" ") || "Thank You for Your Enquiry";
 
 const seo: SeoConfig = {
   title: "Thank You | Little Wise Kids",
@@ -27,7 +31,7 @@ const seo: SeoConfig = {
           <p class="thank-you-header__eyebrow">{thankYouPage.heroEyebrow}</p>
         )}
 
-        <h1 class="sr-only">Thank You for Your Enquiry</h1>
+        <h1 class="sr-only">{thankYouTitle}</h1>
 
         <AnimatedThankYouLogo class="thank-you-header__logo" />
 
@@ -52,7 +56,7 @@ const seo: SeoConfig = {
 
           <div class="contact-success__actions">
             <a class="contact-button contact-button--primary" href="/welcome-pack">
-              Download Welcome Pack
+              {thankYouPage.primaryCtaLabel || "Download Welcome Pack"}
               <span aria-hidden="true">→</span>
             </a>
 

@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import OptimizedImage from "../media/OptimizedImage.astro";
+import SanityImage from "../media/SanityImage.astro";
 
 import buildingImage from "../../assets/images/little-wise-kids-nursery-building-stapleton-road-bristol.webp";
 import streetImage from "../../assets/images/newton-street-route-to-little-wise-kids-bristol.webp";
@@ -35,6 +36,7 @@ const steps = [
     title: contactPage.findBuildingStep?.title ?? "",
     description: contactPage.findBuildingStep?.description ?? "",
     image: buildingImage,
+    sanityImage: contactPage.findBuildingStep?.image,
     alt: contactPage.findBuildingStep?.alt ?? "",
     icon: buildingIcon,
   },
@@ -43,6 +45,7 @@ const steps = [
     title: contactPage.turnStreetStep?.title ?? "",
     description: contactPage.turnStreetStep?.description ?? "",
     image: streetImage,
+    sanityImage: contactPage.turnStreetStep?.image,
     alt: contactPage.turnStreetStep?.alt ?? "",
     icon: turnIcon,
   },
@@ -51,6 +54,7 @@ const steps = [
     title: contactPage.lookForSignStep?.title ?? "",
     description: contactPage.lookForSignStep?.description ?? "",
     image: entranceImage,
+    sanityImage: contactPage.lookForSignStep?.image,
     alt: contactPage.lookForSignStep?.alt ?? "",
     icon: signIcon,
   },
@@ -143,14 +147,31 @@ const steps = [
 
           <article class="location-guide__card">
             <div class="location-guide__image-wrap">
-              <OptimizedImage
-                class="location-guide__image"
-                src={step.image}
-                alt={step.alt}
-                widths={[400, 640, 800]}
-                sizes="(min-width: 64rem) 420px, 100vw"
-                layout="constrained"
-              />
+              {
+                step.sanityImage?.asset?._ref ? (
+                  <SanityImage
+                    class="location-guide__image"
+                    image={step.sanityImage}
+                    alt={
+                      step.sanityImage.isDecorative
+                        ? ""
+                        : step.sanityImage.altText || step.alt
+                    }
+                    widths={[400, 640, 800]}
+                    sizes="(min-width: 64rem) 420px, 100vw"
+                    layout="constrained"
+                  />
+                ) : (
+                  <OptimizedImage
+                    class="location-guide__image"
+                    src={step.image}
+                    alt={step.alt}
+                    widths={[400, 640, 800]}
+                    sizes="(min-width: 64rem) 420px, 100vw"
+                    layout="constrained"
+                  />
+                )
+              }
             </div>
 
             <div class="location-guide__card-body">

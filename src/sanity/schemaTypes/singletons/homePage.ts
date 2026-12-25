@@ -173,6 +173,7 @@ export const homePage = defineType({
       fields: [
         defineField({ name: "lineOnePrefix", type: "string", title: "Line One Prefix", description: "e.g. 'Come See the'" }),
         defineField({ name: "accentedPhrase", type: "string", title: "Accented Phrase", description: "e.g. 'Magic'" }),
+        defineField({ name: "lineTwo", type: "string", title: "Line Two", description: "Second line of the visit heading, e.g. 'For Yourself'" }),
       ],
       validation: (rule) => rule.required(),
     }),

@@ -4,17 +4,31 @@ export const prerender = true;
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/layout/Container.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
+import PortableContent from "../components/content/PortableContent.astro";
 import PoliciesExplorer from "../components/sections/PoliciesExplorer.astro";
-import { getBusinessDetails, getPolicyDocuments } from "../utils/sanity";
+import {
+  getPoliciesPage,
+  getBusinessDetails,
+  getPolicyDocuments,
+} from "../utils/sanity";
+import { getHeroPreloadImage } from "../components/media/preload";
 import { mergePolicyItems } from "../data/policies";
 import { DOCUMENTS_EMAIL, DOCUMENTS_MAILTO } from "../data/welcomePack";
 import type { SeoConfig } from "../lib/seo/types";
 import heroBg from "../assets/images/nursery/little-wise-kids-hero-woodland-waterfall.jpg";
 import "./policies-procedures.css";
 
-const businessDetails = await getBusinessDetails();
-const sanityPolicies = await getPolicyDocuments().catch(() => []);
+const [policiesPage, businessDetails, sanityPolicies] = await Promise.all([
+  getPoliciesPage(),
+  getBusinessDetails(),
+  getPolicyDocuments().catch(() => []),
+]);
 const policies = mergePolicyItems(sanityPolicies);
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: policiesPage?.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
 
 const seo: SeoConfig = {
   title: "Policies & Procedures | Little Wise Kids Bristol",
@@ -24,46 +38,73 @@ const seo: SeoConfig = {
 };
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="policies-page">
     <SubpageHero
       id="policies-page-title"
-      eyebrow="Transparent & Ofsted-Ready"
+      eyebrow={policiesPage?.heroEyebrow || "Transparent & Ofsted-Ready"}
       tone="green"
-      titleLineOne="Policies"
-      titleLineTwo="& Procedures"
+      titleLineOne={policiesPage?.heroTitleLineOne || "Policies"}
+      titleLineTwo={policiesPage?.heroTitleLineTwo || "& Procedures"}
       bgImage={heroBg}
+      sanityBgImage={policiesPage?.heroImage}
     >
-      <p>
-        Our policies are written to keep every child safe, happy and supported.
-        Filter by topic below, click any card to read the policy inline, or
-        download a printable PDF copy.
-      </p>
+      {
+        policiesPage?.heroParagraphs?.length ? (
+          <PortableContent value={policiesPage.heroParagraphs} />
+        ) : (
+          <p>
+            Our policies are written to keep every child safe, happy and supported.
+            Filter by topic below, click any card to read the policy inline, or
+            download a printable PDF copy.
+          </p>
+        )
+      }
     </SubpageHero>
 
     <div class="policies-body">
       <Container size="wide">
         <div class="policies-stack">
-          <PoliciesExplorer policies={policies} />
+          <PoliciesExplorer
+            policies={policies}
+            eyebrow={policiesPage?.explorerEyebrow || undefined}
+            heading={policiesPage?.explorerHeading || undefined}
+            lead={policiesPage?.explorerLead || undefined}
+          />
 
           <aside class="policies-callout">
             <div>
               <p class="policies-callout__eyebrow">
-                Onboarding &amp; Forms
+                {policiesPage?.calloutEyebrow || "Onboarding & Forms"}
               </p>
               <h2 class="policies-callout__title">
-                Need the Welcome Pack or registration forms?
+                {
+                  policiesPage?.calloutTitle ||
+                    "Need the Welcome Pack or registration forms?"
+                }
               </h2>
               <p class="policies-callout__copy">
-                Download the complete Welcome Pack and return completed forms to{" "}
-                <a class="policies-callout__link" href={DOCUMENTS_MAILTO}>
-                  {DOCUMENTS_EMAIL}
-                </a>.
+                {
+                  policiesPage?.calloutCopy ? (
+                    policiesPage.calloutCopy
+                  ) : (
+                    <>
+                      Download the complete Welcome Pack and return completed
+                      forms to{" "}
+                      <a class="policies-callout__link" href={DOCUMENTS_MAILTO}>
+                        {DOCUMENTS_EMAIL}
+                      </a>.
+                    </>
+                  )
+                }
               </p>
             </div>
 
-            <a class="policies-callout__cta" href="/welcome-pack">
-              Go to Welcome Pack →
+            <a
+              class="policies-callout__cta"
+              href={policiesPage?.calloutCtaHref || "/welcome-pack"}
+            >
+              {policiesPage?.calloutCtaLabel || "Go to Welcome Pack →"}
             </a>
           </aside>
         </div>

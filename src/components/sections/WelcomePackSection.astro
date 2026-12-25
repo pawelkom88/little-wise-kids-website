@@ -8,22 +8,88 @@ import {
   formatFileSize,
   type WelcomePackItem,
 } from "../../data/welcomePack";
+import type { WelcomePackPage } from "../../lib/types";
 import "./WelcomePackSection.css";
 
 interface Props {
   items: WelcomePackItem[];
+  page?: WelcomePackPage | null;
   compact?: boolean;
   headingId?: string;
 }
 
 const {
   items,
+  page = null,
   compact = false,
   headingId = "welcome-pack-heading",
 } = Astro.props;
 
 const returnForms = items.filter((item) => item.group === "return-forms");
 const guides = items.filter((item) => item.group === "guides");
+
+const introEyebrow = page?.introEyebrow || "Family Onboarding";
+const introHeading = page?.introHeading || "Welcome Pack & Starting Forms";
+const introLead =
+  page?.introLead ||
+  "Everything prospective and newly enrolled families need in one place — download the full pack or grab individual forms and guides below.";
+const downloadAllLabel =
+  page?.downloadAllLabel || "Download Complete Pack (.zip)";
+const downloadAllZipUrl = page?.downloadAllZipUrl || WELCOME_PACK_ZIP_URL;
+const downloadAllZipSize = page?.downloadAllZipSize
+  ? formatFileSize(page.downloadAllZipSize) || WELCOME_PACK_ZIP_SIZE
+  : WELCOME_PACK_ZIP_SIZE;
+const jumpToFormsLabel =
+  page?.jumpToFormsLabel || "Jump to forms to return ↓";
+
+const defaultOnboardingSteps = [
+  {
+    title: "Download",
+    description: "Grab the full pack or only the PDFs you need.",
+  },
+  {
+    title: "Complete & Sign",
+    description: `Fill in the ${returnForms.length} onboarding forms.`,
+  },
+  {
+    title: "Email Back",
+    description: "Return documents to our dedicated inbox.",
+  },
+];
+
+const onboardingSteps = page?.onboardingSteps?.length
+  ? page.onboardingSteps
+  : defaultOnboardingSteps;
+
+const returnCardEyebrow =
+  page?.returnCardEyebrow || "Return Completed Documents";
+const contactEmail = page?.contactEmail || DOCUMENTS_EMAIL;
+const contactMailto = page?.contactEmail
+  ? `mailto:${page.contactEmail}?subject=Completed%20Welcome%20Pack%20Documents`
+  : DOCUMENTS_MAILTO;
+const contactNote =
+  page?.contactNote ||
+  "Please send signed contracts, registration forms, permission sheets and care plans directly here — not through the general contact form.";
+
+const formsSectionBadge = page?.formsSectionBadge || "Action Required";
+const formsSectionHeading =
+  page?.formsSectionHeading || "Forms to Complete & Return";
+const guidesSectionBadge = page?.guidesSectionBadge || "Read First";
+const guidesSectionHeading =
+  page?.guidesSectionHeading || "Essential Guides for Families";
+const guidesSectionIntro =
+  page?.guidesSectionIntro ||
+  "Keep these handy guides for settling in, daily rhythms and nursery life.";
+
+const policiesBannerEyebrow =
+  page?.policiesBannerEyebrow || "Key Nursery Policies";
+const policiesBannerHeading =
+  page?.policiesBannerHeading || "Looking for our Policies & Procedures?";
+const policiesBannerCopy =
+  page?.policiesBannerCopy ||
+  "Browse Admissions, Outings, Safe Sleep, Medical Emergencies, Safeguarding Contacts and NHS illness guidance in our interactive, easy-to-read library.";
+const policiesBannerCtaLabel =
+  page?.policiesBannerCtaLabel || "Explore Policies & Procedures →";
 ---
 
 <section
@@ -33,52 +99,41 @@ const guides = items.filter((item) => item.group === "guides");
 >
   <div class="wp-hero-card">
     <div class="wp-hero-card__copy">
-      <p class="wp-eyebrow">Family Onboarding</p>
+      <p class="wp-eyebrow">{introEyebrow}</p>
       <h2 id={headingId} class="wp-title">
-        Welcome Pack &amp; Starting Forms
+        {introHeading}
       </h2>
-      <p class="wp-lead">
-        Everything prospective and newly enrolled families need in one place —
-        download the full pack or grab individual forms and guides below.
-      </p>
+      <p class="wp-lead">{introLead}</p>
 
       <div class="wp-hero-card__actions">
         <a
           class="wp-btn wp-btn--primary"
-          href={WELCOME_PACK_ZIP_URL}
+          href={downloadAllZipUrl}
           download="little-wise-kids-welcome-pack.zip"
         >
-          <span>Download Complete Pack (.zip)</span>
-          <span class="wp-btn__meta">{WELCOME_PACK_ZIP_SIZE}</span>
+          <span>{downloadAllLabel}</span>
+          <span class="wp-btn__meta">{downloadAllZipSize}</span>
         </a>
         <a class="wp-btn wp-btn--ghost" href="#wp-forms-to-return">
-          Jump to forms to return ↓
+          {jumpToFormsLabel}
         </a>
       </div>
     </div>
 
     <ol class="wp-steps" aria-label="Three simple onboarding steps">
-      <li class="wp-step">
-        <span class="wp-step__num" aria-hidden="true">01</span>
-        <div>
-          <strong>Download</strong>
-          <span>Grab the full pack or only the PDFs you need.</span>
-        </div>
-      </li>
-      <li class="wp-step">
-        <span class="wp-step__num" aria-hidden="true">02</span>
-        <div>
-          <strong>Complete &amp; Sign</strong>
-          <span>Fill in the {returnForms.length} onboarding forms.</span>
-        </div>
-      </li>
-      <li class="wp-step">
-        <span class="wp-step__num" aria-hidden="true">03</span>
-        <div>
-          <strong>Email Back</strong>
-          <span>Return documents to our dedicated inbox.</span>
-        </div>
-      </li>
+      {
+        onboardingSteps.map((step, index) => (
+          <li class="wp-step">
+            <span class="wp-step__num" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div>
+              <strong>{step.title}</strong>
+              <span>{step.description}</span>
+            </div>
+          </li>
+        ))
+      }
     </ol>
   </div>
 
@@ -88,24 +143,21 @@ const guides = items.filter((item) => item.group === "guides");
     </div>
 
     <div class="wp-return-card__body">
-      <p class="wp-eyebrow wp-eyebrow--purple">Return Completed Documents</p>
+      <p class="wp-eyebrow wp-eyebrow--purple">{returnCardEyebrow}</p>
       <h3 id="wp-return-title" class="wp-return-card__title">
-        <a href={DOCUMENTS_MAILTO}>{DOCUMENTS_EMAIL}</a>
+        <a href={contactMailto}>{contactEmail}</a>
       </h3>
-      <p class="wp-return-card__note">
-        Please send signed contracts, registration forms, permission sheets and
-        care plans directly here — not through the general contact form.
-      </p>
+      <p class="wp-return-card__note">{contactNote}</p>
     </div>
 
     <div class="wp-return-card__actions">
-      <a class="wp-btn wp-btn--purple" href={DOCUMENTS_MAILTO}>
+      <a class="wp-btn wp-btn--purple" href={contactMailto}>
         Open in Email App
       </a>
       <button
         type="button"
         class="wp-btn wp-btn--outline wp-copy-btn"
-        data-copy-email={DOCUMENTS_EMAIL}
+        data-copy-email={contactEmail}
       >
         <span class="wp-copy-btn__state wp-copy-btn__state--default">
           Copy Email
@@ -124,13 +176,21 @@ const guides = items.filter((item) => item.group === "guides");
   <div id="wp-forms-to-return" class="wp-group">
     <header class="wp-group__header">
       <div>
-        <span class="wp-badge wp-badge--purple">Action Required</span>
-        <h3 class="wp-group__title">Forms to Complete &amp; Return</h3>
+        <span class="wp-badge wp-badge--purple">{formsSectionBadge}</span>
+        <h3 class="wp-group__title">{formsSectionHeading}</h3>
       </div>
       <p class="wp-group__sub">
-        Please complete, sign and email these forms back to{" "}
-        <a href={DOCUMENTS_MAILTO}>{DOCUMENTS_EMAIL}</a> before your child’s start
-        date.
+        {
+          page?.formsSectionIntro ? (
+            page.formsSectionIntro
+          ) : (
+            <>
+              Please complete, sign and email these forms back to{" "}
+              <a href={contactMailto}>{contactEmail}</a> before your child’s
+              start date.
+            </>
+          )
+        }
       </p>
     </header>
 
@@ -186,12 +246,10 @@ const guides = items.filter((item) => item.group === "guides");
   <div id="wp-guides" class="wp-group">
     <header class="wp-group__header">
       <div>
-        <span class="wp-badge wp-badge--blue">Read First</span>
-        <h3 class="wp-group__title">Essential Guides for Families</h3>
+        <span class="wp-badge wp-badge--blue">{guidesSectionBadge}</span>
+        <h3 class="wp-group__title">{guidesSectionHeading}</h3>
       </div>
-      <p class="wp-group__sub">
-        Keep these handy guides for settling in, daily rhythms and nursery life.
-      </p>
+      <p class="wp-group__sub">{guidesSectionIntro}</p>
     </header>
 
     <div class="wp-grid">
@@ -248,18 +306,12 @@ const guides = items.filter((item) => item.group === "guides");
 
   <div class="wp-policies-banner">
     <div>
-      <p class="wp-eyebrow wp-eyebrow--green">Key Nursery Policies</p>
-      <h3 class="wp-policies-banner__title">
-        Looking for our Policies &amp; Procedures?
-      </h3>
-      <p class="wp-policies-banner__desc">
-        Browse Admissions, Outings, Safe Sleep, Medical Emergencies,
-        Safeguarding Contacts and NHS illness guidance in our interactive,
-        easy-to-read library.
-      </p>
+      <p class="wp-eyebrow wp-eyebrow--green">{policiesBannerEyebrow}</p>
+      <h3 class="wp-policies-banner__title">{policiesBannerHeading}</h3>
+      <p class="wp-policies-banner__desc">{policiesBannerCopy}</p>
     </div>
     <a class="wp-btn wp-btn--green" href="/policies-procedures">
-      Explore Policies &amp; Procedures →
+      {policiesBannerCtaLabel}
     </a>
   </div>
 </section>

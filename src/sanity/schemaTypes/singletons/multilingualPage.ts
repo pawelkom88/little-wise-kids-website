@@ -161,6 +161,7 @@ export const multilingualPage = defineType({
             name: "description",
             type: "text",
             title: "Description",
+            hidden: true,
             validation: (rule) => rule.max(150),
           }),
         ],
@@ -213,10 +214,11 @@ export const multilingualPage = defineType({
     defineField({
       name: "closingNote",
       title: "Closing Note",
-      description: "Final statement at the bottom of the screen-free section.",
+      description: "Legacy unused field (hidden in Studio).",
       type: "string",
       group: "screenFree",
-      validation: (rule) => rule.required().max(240),
+      hidden: true,
+      validation: (rule) => rule.max(240),
     }),
     defineField({
       name: "screenFreeImage",

@@ -84,7 +84,7 @@ const learningFoundations = [
     <section id="about-us" class="lwk-about" aria-labelledby="about-page-title">
       <SubpageHero 
         id="about-page-title" 
-        eyebrow="About Us" 
+        eyebrow={aboutPage.heroEyebrow || "About Us"} 
         tone="purple"
         titleLineOne={aboutPage.heroTitleLineOne}
         titleLineTwo={aboutPage.heroTitleLineTwo}

@@ -4,8 +4,14 @@ export const prerender = true;
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/layout/Container.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
+import PortableContent from "../components/content/PortableContent.astro";
 import WelcomePackSection from "../components/sections/WelcomePackSection.astro";
-import { getBusinessDetails, getWelcomePackDocuments } from "../utils/sanity";
+import {
+  getWelcomePackPage,
+  getBusinessDetails,
+  getWelcomePackDocuments,
+} from "../utils/sanity";
+import { getHeroPreloadImage } from "../components/media/preload";
 import {
   DOCUMENTS_EMAIL,
   DOCUMENTS_MAILTO,
@@ -15,9 +21,19 @@ import type { SeoConfig } from "../lib/seo/types";
 import heroBg from "../assets/images/nursery/little-wise-kids-about-home-from-home-care.jpg";
 import "./welcome-pack.css";
 
-const businessDetails = await getBusinessDetails();
-const sanityWelcomeDocs = await getWelcomePackDocuments().catch(() => []);
+const [welcomePackPage, businessDetails, sanityWelcomeDocs] = await Promise.all(
+  [
+    getWelcomePackPage(),
+    getBusinessDetails(),
+    getWelcomePackDocuments().catch(() => []),
+  ],
+);
 const welcomePackItems = mergeWelcomePackItems(sanityWelcomeDocs);
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: welcomePackPage?.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
 
 const seo: SeoConfig = {
   title: "Welcome Pack & Starting Forms | Little Wise Kids",
@@ -27,30 +43,37 @@ const seo: SeoConfig = {
 };
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="welcome-pack-page">
     <SubpageHero
       id="welcome-pack-title"
-      eyebrow="New & Prospective Families"
+      eyebrow={welcomePackPage?.heroEyebrow || "New & Prospective Families"}
       tone="purple"
-      titleLineOne="Welcome Pack"
-      titleLineTwo="& Starting Forms"
+      titleLineOne={welcomePackPage?.heroTitleLineOne || "Welcome Pack"}
+      titleLineTwo={welcomePackPage?.heroTitleLineTwo || "& Starting Forms"}
       bgImage={heroBg}
+      sanityBgImage={welcomePackPage?.heroImage}
       bgPosition="center 25%"
     >
-      <p>
-        Everything you need to prepare for your child’s start at Little Wise
-        Kids — download the complete pack or pick individual forms and guides
-        below, then email completed documents to{" "}
-        <a href={DOCUMENTS_MAILTO}>
-          {DOCUMENTS_EMAIL}
-        </a>.
-      </p>
+      {
+        welcomePackPage?.heroParagraphs?.length ? (
+          <PortableContent value={welcomePackPage.heroParagraphs} />
+        ) : (
+          <p>
+            Everything you need to prepare for your child’s start at Little Wise
+            Kids — download the complete pack or pick individual forms and guides
+            below, then email completed documents to{" "}
+            <a href={DOCUMENTS_MAILTO}>
+              {DOCUMENTS_EMAIL}
+            </a>.
+          </p>
+        )
+      }
     </SubpageHero>
 
     <div class="welcome-pack-body">
       <Container size="wide">
-        <WelcomePackSection items={welcomePackItems} />
+        <WelcomePackSection items={welcomePackItems} page={welcomePackPage} />
       </Container>
     </div>
   </article>

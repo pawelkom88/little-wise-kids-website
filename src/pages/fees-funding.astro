@@ -7,14 +7,65 @@ import SubpageHero from "../components/layout/SubpageHero.astro";
 import PortableContent from "../components/content/PortableContent.astro";
 import Icon from "../components/icons/Icon.astro";
 import Button from "../components/ui/Button.astro";
-import { getParentsPage, getBusinessDetails } from "../utils/sanity";
+import {
+  getFeesFundingPage,
+  getParentsPage,
+  getBusinessDetails,
+} from "../utils/sanity";
+import { getHeroPreloadImage } from "../components/media/preload";
 import { safeExternalUrl } from "../lib/urls.mjs";
 import type { SeoConfig } from "../lib/seo/types";
 import heroBg from "../assets/images/nursery/little-wise-kids-hero-autumn-pumpkin-patch.jpg";
 import "./fees-funding.css";
 
-const parentsPage = await getParentsPage();
-const businessDetails = await getBusinessDetails();
+const [feesFundingPage, parentsPage, businessDetails] = await Promise.all([
+  getFeesFundingPage(),
+  getParentsPage(),
+  getBusinessDetails(),
+]);
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: feesFundingPage?.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
+
+const defaultFeeDrivers = [
+  {
+    title: "Sessions & Attendance",
+    description:
+      "Whether your child attends full days or morning sessions, how many days per week they join us, and your child’s age group.",
+  },
+  {
+    title: "Government Funding",
+    description:
+      "Eligible families can use 15 or 30 funded childcare hours per week (term-time or stretched across 51 weeks) to reduce weekly fees.",
+  },
+  {
+    title: "Tax-Free Childcare",
+    description:
+      "Working parents can pay through a Tax-Free Childcare account — for every £8 you pay in, the government tops up an extra £2 (20%).",
+  },
+] as const;
+
+const feeDriverStyles = [
+  { cardClass: "ff-driver-card", icon: "clock" },
+  { cardClass: "ff-driver-card ff-driver-card--blue", icon: "star" },
+  { cardClass: "ff-driver-card ff-driver-card--green", icon: "heart" },
+] as const;
+
+const feeDrivers = feesFundingPage?.feeDrivers?.length
+  ? feesFundingPage.feeDrivers
+  : defaultFeeDrivers;
+
+const defaultPromisePoints = [
+  "No compulsory consumables charges",
+  "No top-up fees on funded hours",
+  "Clear, itemised invoices upfront",
+] as const;
+
+const promisePoints = feesFundingPage?.promisePoints?.length
+  ? feesFundingPage.promisePoints
+  : defaultPromisePoints;
 
 const seo: SeoConfig = {
   title: "Understanding Fees & Funding | Little Wise Kids Bristol",
@@ -35,70 +86,61 @@ const governmentGuidanceUrl = safeExternalUrl(parentsPage.fundingGuidanceUrl);
 const taxFreeGuidanceUrl = safeExternalUrl(parentsPage.taxFreeGuidanceUrl);
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="ff-page">
     <SubpageHero
       id="fees-funding-page-title"
-      eyebrow="Transparent Pricing"
+      eyebrow={feesFundingPage?.heroEyebrow || "Transparent Pricing"}
       tone="purple"
-      titleLineOne="Understanding"
-      titleLineTwo="Fees & Funding"
+      titleLineOne={feesFundingPage?.heroTitleLineOne || "Understanding"}
+      titleLineTwo={feesFundingPage?.heroTitleLineTwo || "Fees & Funding"}
       bgImage={heroBg}
+      sanityBgImage={feesFundingPage?.heroImage}
     >
-      <p>
-        We know childcare funding can feel confusing. This plain-English guide
-        walks through how weekly costs are calculated, how government-funded
-        hours work, and what is included — with no hidden surprises.
-      </p>
+      {
+        feesFundingPage?.heroParagraphs?.length ? (
+          <PortableContent value={feesFundingPage.heroParagraphs} />
+        ) : (
+          <p>
+            We know childcare funding can feel confusing. This plain-English guide
+            walks through how weekly costs are calculated, how government-funded
+            hours work, and what is included — with no hidden surprises.
+          </p>
+        )
+      }
     </SubpageHero>
 
     <!-- 1. Three Fee Drivers (Kids Planet-inspired mental model first) -->
     <section class="ff-band ff-band--cream" aria-labelledby="ff-drivers-title">
       <Container size="wide">
         <header class="ff-intro ff-intro--centered">
-          <p class="ff-eyebrow">The Basics</p>
+          <p class="ff-eyebrow">{feesFundingPage?.basicsLabel || "The Basics"}</p>
           <h2 id="ff-drivers-title" class="ff-heading">
-            What determines your nursery fees?
+            {feesFundingPage?.basicsHeading || "What determines your nursery fees?"}
           </h2>
           <p class="ff-lead">
-            Every family’s monthly cost is built from three simple factors. Once
-            you know these, we provide a clear, itemised quote before you commit.
+            {
+              feesFundingPage?.basicsLead ||
+                "Every family’s monthly cost is built from three simple factors. Once you know these, we provide a clear, itemised quote before you commit."
+            }
           </p>
         </header>
 
         <div class="ff-drivers">
-          <article class="ff-driver-card">
-            <span class="ff-driver-card__icon" aria-hidden="true">
-              <Icon name="clock" size={26} />
-            </span>
-            <h3>Sessions &amp; Attendance</h3>
-            <p>
-              Whether your child attends full days or morning sessions, how many
-              days per week they join us, and your child’s age group.
-            </p>
-          </article>
-
-          <article class="ff-driver-card ff-driver-card--blue">
-            <span class="ff-driver-card__icon" aria-hidden="true">
-              <Icon name="star" size={26} />
-            </span>
-            <h3>Government Funding</h3>
-            <p>
-              Eligible families can use 15 or 30 funded childcare hours per week
-              (term-time or stretched across 51 weeks) to reduce weekly fees.
-            </p>
-          </article>
-
-          <article class="ff-driver-card ff-driver-card--green">
-            <span class="ff-driver-card__icon" aria-hidden="true">
-              <Icon name="heart" size={26} />
-            </span>
-            <h3>Tax-Free Childcare</h3>
-            <p>
-              Working parents can pay through a Tax-Free Childcare account — for
-              every £8 you pay in, the government tops up an extra £2 (20%).
-            </p>
-          </article>
+          {
+            feeDrivers.map((driver, index) => {
+              const style = feeDriverStyles[index % feeDriverStyles.length];
+              return (
+                <article class={style.cardClass}>
+                  <span class="ff-driver-card__icon" aria-hidden="true">
+                    <Icon name={style.icon} size={26} />
+                  </span>
+                  <h3>{driver.title}</h3>
+                  <p>{driver.description}</p>
+                </article>
+              );
+            })
+          }
         </div>
       </Container>
     </section>
@@ -147,22 +189,25 @@ const taxFreeGuidanceUrl = safeExternalUrl(parentsPage.taxFreeGuidanceUrl);
       <Container size="wide">
         <div class="ff-transparency">
           <div>
-            <p class="ff-eyebrow ff-eyebrow--green">Our Promise</p>
+            <p class="ff-eyebrow ff-eyebrow--green">
+              {feesFundingPage?.promiseLabel || "Our Promise"}
+            </p>
             <h2 id="ff-transparency-title" class="ff-heading">
-              Funded hours are free — no hidden extras
+              {
+                feesFundingPage?.promiseHeading ||
+                  "Funded hours are free — no hidden extras"
+              }
             </h2>
             <p class="ff-lead">
-              In line with our Admissions Policy and Bristol City Council
-              agreement, funded hours never carry compulsory top-ups or hidden
-              registration fees. Any optional extras are clearly itemised on
-              your invoice.
+              {
+                feesFundingPage?.promiseCopy ||
+                  "In line with our Admissions Policy and Bristol City Council agreement, funded hours never carry compulsory top-ups or hidden registration fees. Any optional extras are clearly itemised on your invoice."
+              }
             </p>
           </div>
 
           <ul class="ff-transparency__points">
-            <li>No compulsory consumables charges</li>
-            <li>No top-up fees on funded hours</li>
-            <li>Clear, itemised invoices upfront</li>
+            {promisePoints.map((point) => <li>{point}</li>)}
           </ul>
         </div>
       </Container>
@@ -227,14 +272,21 @@ const taxFreeGuidanceUrl = safeExternalUrl(parentsPage.taxFreeGuidanceUrl);
     >
       <Container size="wide">
         <header class="ff-intro ff-intro--centered">
-          <p class="ff-eyebrow ff-eyebrow--blue">Further Reading</p>
+          <p class="ff-eyebrow ff-eyebrow--blue">
+            {feesFundingPage?.optionsLabel || "Further Reading"}
+          </p>
           <h2 id="ff-options-title" class="ff-heading">
-            Explore your childcare options
+            {feesFundingPage?.optionsHeading || "Explore your childcare options"}
           </h2>
         </header>
 
         <div class="ff-options-grid">
           <article class="ff-option-card">
+            {
+              parentsPage.fundingSupportLabel && (
+                <span class="ff-eyebrow">{parentsPage.fundingSupportLabel}</span>
+              )
+            }
             <h3>{parentsPage.fundingSupportHeading}</h3>
             <div class="ff-prose">
               <PortableContent value={parentsPage.fundingSupportParagraphs} />
@@ -254,6 +306,11 @@ const taxFreeGuidanceUrl = safeExternalUrl(parentsPage.taxFreeGuidanceUrl);
           </article>
 
           <article class="ff-option-card">
+            {
+              parentsPage.taxFreeLabel && (
+                <span class="ff-eyebrow">{parentsPage.taxFreeLabel}</span>
+              )
+            }
             <h3>{parentsPage.taxFreeHeading}</h3>
             <div class="ff-prose">
               <PortableContent value={parentsPage.taxFreeParagraphs} />
@@ -273,13 +330,20 @@ const taxFreeGuidanceUrl = safeExternalUrl(parentsPage.taxFreeGuidanceUrl);
           </article>
 
           <article class="ff-option-card">
-            <h3>Welcome Pack &amp; Admissions</h3>
+            <h3>
+              {
+                feesFundingPage?.welcomePackCardHeading ||
+                  "Welcome Pack & Admissions"
+              }
+            </h3>
             <p>
-              Ready to see our contract, EYR01 Parent Declaration Form and full
-              Admissions Policy? Download everything in one place.
+              {
+                feesFundingPage?.welcomePackCardCopy ||
+                  "Ready to see our contract, EYR01 Parent Declaration Form and full Admissions Policy? Download everything in one place."
+              }
             </p>
             <a class="ff-option-link" href="/welcome-pack">
-              Open Welcome Pack →
+              {feesFundingPage?.welcomePackCardCtaLabel || "Open Welcome Pack →"}
             </a>
           </article>
         </div>
@@ -318,19 +382,33 @@ const taxFreeGuidanceUrl = safeExternalUrl(parentsPage.taxFreeGuidanceUrl);
     <section class="ff-band ff-band--purple" aria-labelledby="ff-cta-title">
       <Container size="wide">
         <div class="ff-cta">
-          <p class="ff-eyebrow">Personalised Help</p>
+          <p class="ff-eyebrow">
+            {feesFundingPage?.ctaEyebrow || "Personalised Help"}
+          </p>
           <h2 id="ff-cta-title" class="ff-heading">
-            Want a clear quote for your family?
+            {
+              feesFundingPage?.ctaHeading ||
+                "Want a clear quote for your family?"
+            }
           </h2>
           <p class="ff-lead">
-            Tell us your preferred days and whether you expect to use funded
-            hours or Tax-Free Childcare — our team will talk you through the
-            exact weekly cost.
+            {
+              feesFundingPage?.ctaCopy ||
+                "Tell us your preferred days and whether you expect to use funded hours or Tax-Free Childcare — our team will talk you through the exact weekly cost."
+            }
           </p>
           <div class="ff-cta__actions">
-            <Button href="/contact#contact-form">Ask About Fees &amp; Availability</Button>
-            <Button href="/parents-information" variant="secondary">
-              Back to Parents’ Information
+            <Button href={feesFundingPage?.ctaHref || "/contact#contact-form"}>
+              {feesFundingPage?.ctaLabel || "Ask About Fees & Availability"}
+            </Button>
+            <Button
+              href={feesFundingPage?.secondaryCtaHref || "/parents-information"}
+              variant="secondary"
+            >
+              {
+                feesFundingPage?.secondaryCtaLabel ||
+                  "Back to Parents’ Information"
+              }
             </Button>
           </div>
         </div>

@@ -6,6 +6,9 @@ import type {
   HoursNutritionPage,
   MultilingualPage,
   ParentsPage,
+  FeesFundingPage,
+  PoliciesPage,
+  WelcomePackPage,
   AboutPage,
   GalleryPage,
   ThankYouPage,
@@ -98,6 +101,34 @@ export async function getParentsPage(): Promise<ParentsPage> {
     await sanityClient.fetch<ParentsPage>(parentsPageQuery),
     "parentsPage"
   );
+}
+
+export const feesFundingPageQuery = `*[_id == "feesFundingPage" && _type == "feesFundingPage"][0]`;
+
+export async function getFeesFundingPage(): Promise<FeesFundingPage | null> {
+  return await sanityClient
+    .fetch<FeesFundingPage | null>(feesFundingPageQuery)
+    .catch(() => null);
+}
+
+export const policiesPageQuery = `*[_id == "policiesPage" && _type == "policiesPage"][0]`;
+
+export async function getPoliciesPage(): Promise<PoliciesPage | null> {
+  return await sanityClient
+    .fetch<PoliciesPage | null>(policiesPageQuery)
+    .catch(() => null);
+}
+
+export const welcomePackPageQuery = `*[_id == "welcomePackPage" && _type == "welcomePackPage"][0]{
+  ...,
+  "downloadAllZipUrl": downloadAllZip.asset->url,
+  "downloadAllZipSize": downloadAllZip.asset->size
+}`;
+
+export async function getWelcomePackPage(): Promise<WelcomePackPage | null> {
+  return await sanityClient
+    .fetch<WelcomePackPage | null>(welcomePackPageQuery)
+    .catch(() => null);
 }
 
 export const galleryPageQuery = `*[_id == "galleryPage" && _type == "galleryPage"][0]`;

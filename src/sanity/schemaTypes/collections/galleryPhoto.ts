@@ -43,31 +43,27 @@ export const galleryPhoto = defineType({
     defineField({
       name: "showOnHomepage",
       title: "Show On Homepage",
-      description: "Toggle to feature this photo on the home page gallery preview.",
+      description:
+        "Legacy field (hidden in Studio). Homepage gallery photos are managed directly in Home Page → Gallery Images.",
       type: "boolean",
       initialValue: false,
+      hidden: true,
     }),
     defineField({
       name: "homepageDisplayOrder",
       title: "Homepage Display Order",
-      description: "Lower numbers appear first on the homepage gallery.",
+      description:
+        "Legacy field (hidden in Studio). Homepage gallery photos are managed directly in Home Page → Gallery Images.",
       type: "number",
-      validation: (rule) => [
-        rule.integer().min(0),
-        rule.custom((value, context) => {
-          const parent = context.parent as { showOnHomepage?: boolean } | undefined;
-          if (parent?.showOnHomepage && (value === undefined || value === null)) {
-            return "Display order is required when shown on homepage.";
-          }
-          return true;
-        }),
-      ],
+      hidden: true,
+      validation: (rule) => rule.integer().min(0),
     }),
     defineField({
       name: "publicCaption",
       title: "Public Caption",
-      description: "Visible caption shown to visitors. Leave blank to hide the label entirely.",
+      description: "Legacy field (hidden in Studio). Full Gallery cards display the Category label.",
       type: "string",
+      hidden: true,
       validation: (rule) => rule.max(80),
     }),
     defineField({
@@ -90,11 +86,6 @@ export const galleryPhoto = defineType({
       title: "Full Gallery Order",
       name: "fullGalleryOrder",
       by: [{ field: "displayOrder", direction: "asc" }],
-    },
-    {
-      title: "Homepage Order",
-      name: "homepageOrder",
-      by: [{ field: "homepageDisplayOrder", direction: "asc" }],
     },
   ],
 });

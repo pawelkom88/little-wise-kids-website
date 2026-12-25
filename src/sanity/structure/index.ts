@@ -12,6 +12,9 @@ const SINGLETON_TYPES = [
   "multilingualPage",
   "hoursNutritionPage",
   "parentsPage",
+  "feesFundingPage",
+  "welcomePackPage",
+  "policiesPage",
   "galleryPage",
   "contactPage",
   "thankYouPage",
@@ -68,6 +71,27 @@ export const deskStructure: StructureResolver = (S) =>
                   S.document()
                     .schemaType("parentsPage")
                     .documentId("parentsPage")
+                ),
+              S.listItem()
+                .title("Fees & Funding")
+                .child(
+                  S.document()
+                    .schemaType("feesFundingPage")
+                    .documentId("feesFundingPage")
+                ),
+              S.listItem()
+                .title("Welcome Pack")
+                .child(
+                  S.document()
+                    .schemaType("welcomePackPage")
+                    .documentId("welcomePackPage")
+                ),
+              S.listItem()
+                .title("Policies & Procedures")
+                .child(
+                  S.document()
+                    .schemaType("policiesPage")
+                    .documentId("policiesPage")
                 ),
               S.listItem()
                 .title("Gallery")

@@ -13,12 +13,18 @@ interface Props {
   policies: PolicyItem[];
   headingId?: string;
   showHeading?: boolean;
+  eyebrow?: string;
+  heading?: string;
+  lead?: string;
 }
 
 const {
   policies,
   headingId = "policies-explorer-title",
   showHeading = true,
+  eyebrow = "Clear & Accessible",
+  heading = "Policies & Procedures",
+  lead = "Select a category to filter, then click any policy card to read the key information inline or download the PDF copy.",
 } = Astro.props;
 
 const activeCategories = POLICY_CATEGORIES.filter((cat) =>
@@ -34,14 +40,11 @@ const activeCategories = POLICY_CATEGORIES.filter((cat) =>
   {
     showHeading && (
       <header class="pe-header">
-        <p class="pe-eyebrow">Clear &amp; Accessible</p>
+        <p class="pe-eyebrow">{eyebrow}</p>
         <h2 id={headingId} class="pe-title">
-          Policies &amp; Procedures
+          {heading}
         </h2>
-        <p class="pe-lead">
-          Select a category to filter, then click any policy card to read the
-          key information inline or download the PDF copy.
-        </p>
+        <p class="pe-lead">{lead}</p>
       </header>
     )
   }

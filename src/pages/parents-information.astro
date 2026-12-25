@@ -159,11 +159,20 @@ const seo: SeoConfig = {
                     {parentsPage.feesFundingHeading}
                   </h2>
                   <div class="parents-prose">
-                    <p>
-                      Explore our current childcare fees, 15- and 30-hour
-                      funded entitlements, stretched funding options, Tax-Free
-                      Childcare and answers to common funding questions.
-                    </p>
+                    {
+                      parentsPage.feesFundingParagraphs?.length ? (
+                        <PortableContent
+                          value={parentsPage.feesFundingParagraphs}
+                        />
+                      ) : (
+                        <p>
+                          Explore our current childcare fees, 15- and 30-hour
+                          funded entitlements, stretched funding options,
+                          Tax-Free Childcare and answers to common funding
+                          questions.
+                        </p>
+                      )
+                    }
                   </div>
                 </header>
               </div>
@@ -302,9 +311,10 @@ const seo: SeoConfig = {
 
               <div class="parents-policies__note">
                 <p>
-                  Browse Admissions, Outings, Safe Sleep, Medical Emergencies,
-                  Safeguarding Contacts and NHS illness guidance online or as
-                  PDF downloads.
+                  {
+                    parentsPage.policiesSupportingNote ||
+                      "Browse Admissions, Outings, Safe Sleep, Medical Emergencies, Safeguarding Contacts and NHS illness guidance online or as PDF downloads."
+                  }
                 </p>
                 <Button href="/policies-procedures" variant="secondary">
                   View Policies &amp; Procedures

@@ -96,10 +96,10 @@ export const contactPage = defineType({
     defineField({
       name: "nextStepsParagraphs",
       title: "Next Steps Paragraphs",
-      description: "Text for this section.",
+      description: "Legacy unused field (hidden in Studio).",
       type: "minimalPortableText",
       group: "nextSteps",
-      validation: (rule) => rule.required(),
+      hidden: true,
     }),
     ...["receiveEnquiryStep", "getInTouchStep", "helpWithNextStepsStep"].map((slot) =>
       defineField({
@@ -182,6 +182,13 @@ export const contactPage = defineType({
             type: "text",
             title: "Description",
             validation: (rule) => rule.required().max(150),
+          }),
+          defineField({
+            name: "image",
+            type: "contentImage",
+            title: "Step Photo",
+            description:
+              "Optional photograph for this step. Leave blank to use the built-in default.",
           }),
           defineField({
             name: "alt",
