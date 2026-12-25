@@ -13,7 +13,7 @@ import { getHeroPreloadImage } from "../components/media/preload";
 import type { SeoConfig } from "../lib/seo/types";
 import { buildPersonSchema } from "../lib/seo/buildPersonSchema";
 
-import heroBg from "../assets/images/nursery/little-wise-kids-hero-woodland-river.jpg";
+import heroBg from "../assets/images/nursery/little-wise-kids-about-educator-woodland-circle.jpg";
 import commitmentFallbackImg from "../assets/images/nursery/little-wise-kids-about-home-from-home-care.jpg";
 import environmentFallbackImg from "../assets/images/nursery/little-wise-kids-about-montessori-atelier.jpg";
 import educatorsFallbackImg from "../assets/images/nursery/little-wise-kids-about-educator-woodland-circle.jpg";
@@ -90,6 +90,7 @@ const learningFoundations = [
         titleLineTwo={aboutPage.heroTitleLineTwo}
         bgImage={heroBg}
         sanityBgImage={aboutPage.heroImage}
+        bgPosition="center 35%"
       >
         <PortableContent value={aboutPage.heroParagraphs} />
       </SubpageHero>

@@ -13,7 +13,7 @@ import Button from "../components/ui/Button.astro";
 import { getHoursNutritionPage, getBusinessDetails } from "../lib/queries";
 import { getHeroPreloadImage } from "../components/media/preload";
 import { formatTimeRange } from "../lib/formatters";
-import heroBg from "../assets/images/nursery/little-wise-kids-hero-autumn-pumpkin-patch.jpg";
+import heroBg from "../assets/images/nursery/little-wise-kids-meals-rainbow-fruit-basket.jpg";
 import nurseryChefMealFallback from "../assets/images/nursery/little-wise-kids-meals-rainbow-fruit-basket.jpg";
 import "./hours-nutrition.css";
 
@@ -211,6 +211,7 @@ const dailyRhythm = [
       titleLineTwo={hoursNutritionPage.heroTitleLineTwo}
       bgImage={heroBg}
       sanityBgImage={hoursNutritionPage.heroImage}
+      bgPosition="center 50%"
     >
       <PortableContent value={hoursNutritionPage.heroParagraphs} />
     </SubpageHero>

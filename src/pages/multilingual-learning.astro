@@ -11,7 +11,7 @@ import { getHeroPreloadImage } from "../components/media/preload";
 import type { SeoConfig } from "../lib/seo/types";
 import flowerImage from "../assets/images/flower-image.webp";
 import languageConnectionImage from "../assets/images/planet-english-portuguese-words.webp";
-import heroBg from "../assets/images/nursery/little-wise-kids-hero-forest-stream-balance.jpg";
+import heroBg from "../assets/images/nursery/little-wise-kids-learning-storytime-sofa.jpg";
 import storytimeFallbackImg from "../assets/images/nursery/little-wise-kids-learning-storytime-sofa.jpg";
 import "./multilingual-learning.css";
 
@@ -125,6 +125,7 @@ const screenFreeBenefits = multilingualPage.screenFreeBenefits.map(
       titleLineTwo={multilingualPage.heroTitleLineTwo}
       bgImage={heroBg}
       sanityBgImage={multilingualPage.heroImage}
+      bgPosition="center 35%"
     >
       <PortableContent value={multilingualPage.heroParagraphs} />
     </SubpageHero>

@@ -312,6 +312,7 @@ export interface ParentsPage {
   heroTitleLineOne: string;
   heroTitleLineTwo: string;
   heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
   startingSchoolLabel: string;
   startingSchoolHeading: string;
   startingSchoolParagraphs: PortableTextBlock[];
@@ -384,6 +385,7 @@ export interface ContactPage {
   heroTitleLineOne: string;
   heroTitleLineTwo: string;
   heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
   sectionLabel: string;
   sectionHeading: string;
   introduction: PortableTextBlock[];
@@ -420,6 +422,7 @@ export interface BlogPage {
   heroTitleLineOne: string;
   heroTitleLineTwo: string;
   heroParagraphs: PortableTextBlock[];
+  heroImage?: ContentImage;
   latestArticlesEyebrow?: string;
   latestArticlesHeading: string;
   latestArticlesIntroduction?: PortableTextBlock[];

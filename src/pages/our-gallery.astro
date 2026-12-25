@@ -13,7 +13,8 @@ import { getGalleryPage, getGalleryPhotos, getBusinessDetails } from "../utils/s
 import { getHeroPreloadImage } from "../components/media/preload";
 import type { SeoConfig } from "../lib/seo/types";
 import type { StrictImage } from "../lib/types";
-import heroBg from "../assets/images/nursery/little-wise-kids-hero-woodland-waterfall.jpg";
+import heroBg from "../assets/images/nursery/little-wise-kids-hero-forest-stream-balance.jpg";
+import fallbackWaterfall from "../assets/images/nursery/little-wise-kids-hero-woodland-waterfall.jpg";
 import fallbackRiver from "../assets/images/nursery/little-wise-kids-hero-woodland-river.jpg";
 import fallbackStream from "../assets/images/nursery/little-wise-kids-hero-forest-stream-balance.jpg";
 import fallbackPumpkin from "../assets/images/nursery/little-wise-kids-hero-autumn-pumpkin-patch.jpg";
@@ -56,7 +57,7 @@ type GalleryCardItem =
 const localFallbackGallery: GalleryCardItem[] = [
   {
     kind: "local",
-    src: heroBg,
+    src: fallbackWaterfall,
     alt: "Five young children standing side by side at a wooden railing overlooking a sunlit woodland waterfall surrounded by lush green foliage",
     category: "outdoor-learning-experience",
   },
@@ -166,6 +167,7 @@ const cardSizesBySpan: Record<DesktopSpan, string> = {
       titleLineTwo={galleryPage.heroTitleLineTwo}
       bgImage={heroBg}
       sanityBgImage={galleryPage.heroImage}
+      bgPosition="center 45%"
     >
       <PortableContent value={galleryPage.heroParagraphs} />
     </SubpageHero>

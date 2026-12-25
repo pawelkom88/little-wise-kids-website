@@ -5,9 +5,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import SubpageHero from "../components/layout/SubpageHero.astro";
 import PortableContent from "../components/content/PortableContent.astro";
 import { getContactPage, getBusinessDetails } from "../lib/queries";
+import { getHeroPreloadImage } from "../components/media/preload";
 import { formatPhoneDisplay, formatPhoneHref } from "../lib/formatters";
 import LocationGuide from "../components/contact/LocationGuide.astro";
-import heroBg from "../assets/images/nursery/little-wise-kids-hero-autumn-pumpkin-patch.jpg";
+import heroBg from "../assets/images/nursery/little-wise-kids-visit-woodland-footbridge.jpg";
 import "./contact.css";
 
 const siteUrl = Astro.site ?? new URL("https://littlewisekids.co.uk");
@@ -23,6 +24,11 @@ const thankYouUrl = new URL("/thank-you", siteUrl).toString();
 
 const contactPage = await getContactPage();
 const businessDetails = await getBusinessDetails();
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: contactPage.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
 
 import type { SeoConfig } from "../lib/seo/types";
 
@@ -51,7 +57,7 @@ const nextSteps = [
 ] as const;
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="contact-page">
     <SubpageHero 
       id="contact-page-title" 
@@ -60,6 +66,8 @@ const nextSteps = [
       titleLineOne={contactPage.heroTitleLineOne}
       titleLineTwo={contactPage.heroTitleLineTwo}
       bgImage={heroBg}
+      sanityBgImage={contactPage.heroImage}
+      bgPosition="center 35%"
     >
 
       <PortableContent value={contactPage.heroParagraphs} />

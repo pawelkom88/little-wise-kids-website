@@ -34,6 +34,13 @@ export const blogPage = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "heroImage",
+      title: "Hero Background Image",
+      description:
+        "Optional desktop hero banner photograph. Leave blank to use the built-in default.",
+      type: "contentImage",
+    }),
+    defineField({
       name: "latestArticlesEyebrow",
       title: "Latest Articles Eyebrow",
       description: "Optional small text above the articles grid.",

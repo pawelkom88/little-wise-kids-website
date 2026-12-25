@@ -7,14 +7,20 @@ import SubpageHero from "../../components/layout/SubpageHero.astro";
 import PortableContent from "../../components/content/PortableContent.astro";
 import SanityImage from "../../components/media/SanityImage.astro";
 import { getBlogPage, getBlogPosts, getBusinessDetails } from "../../utils/sanity";
+import { getHeroPreloadImage } from "../../components/media/preload";
 import { mapBlogPost, blogCategories } from "../../lib/blog";
 import type { SeoConfig } from "../../lib/seo/types";
-import heroBg from "../../assets/images/nursery/little-wise-kids-hero-forest-stream-balance.jpg";
+import heroBg from "../../assets/images/nursery/little-wise-kids-about-montessori-atelier.jpg";
 import "./blog.css";
 
 const blogPage = await getBlogPage();
 const posts = await getBlogPosts();
 const businessDetails = await getBusinessDetails();
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: blogPage.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
 const articles = posts.map(mapBlogPost);
 
 const primaryFeaturedArticle = articles.find((a) => a.featured) ?? null;
@@ -49,7 +55,7 @@ const seo: SeoConfig = {
 };
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="blog-page">
     <SubpageHero 
       id="blog-page-title" 
@@ -58,6 +64,8 @@ const seo: SeoConfig = {
       titleLineOne={blogPage.heroTitleLineOne}
       titleLineTwo={blogPage.heroTitleLineTwo}
       bgImage={heroBg}
+      sanityBgImage={blogPage.heroImage}
+      bgPosition="center 40%"
     >
 
       <PortableContent value={blogPage.heroParagraphs} />

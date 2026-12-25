@@ -15,6 +15,7 @@ interface Props {
   bgImage?: ImageMetadata;
   sanityBgImage?: ContentImage;
   bgAlt?: string;
+  bgPosition?: string;
   id?: string;
   class?: string;
   itemprop?: string;
@@ -30,6 +31,7 @@ const {
   bgImage,
   sanityBgImage,
   bgAlt = "",
+  bgPosition,
   id,
   class: className,
   itemprop,
@@ -101,6 +103,7 @@ const wrapperClasses = [
         image={sanityBgImage}
         alt={resolvedSanityAlt}
         class="subpage-hero__bg-img"
+        style={bgPosition ? `object-position: ${bgPosition};` : undefined}
         widths={HERO_WIDTHS}
         sizes="100vw"
         layout="full-width"
@@ -134,6 +137,7 @@ const wrapperClasses = [
           width={bgImage.width}
           height={bgImage.height}
           class="subpage-hero__bg-img"
+          style={bgPosition ? `object-position: ${bgPosition};` : undefined}
           loading="eager"
           decoding="sync"
           fetchpriority="high"

@@ -53,6 +53,14 @@ export const parentsPage = defineType({
       group: "hero",
       validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: "heroImage",
+      title: "Hero Background Image",
+      description:
+        "Optional desktop hero banner photograph. Leave blank to use the built-in default.",
+      type: "contentImage",
+      group: "hero",
+    }),
 
     defineField({
       name: "startingSchoolLabel",

@@ -34,6 +34,7 @@ interface Props {
   fetchpriority?: "high" | "low" | "auto";
   media?: string;
   class?: string;
+  style?: string;
   fit?: "max" | "min" | "clip" | "crop" | "fill" | "scale";
   quality?: number;
   "aria-hidden"?: boolean | "true" | "false";
@@ -51,6 +52,7 @@ const {
   fetchpriority: fetchpriorityProp,
   media,
   class: className,
+  style,
   fit = "max",
   quality = 85,
   "aria-hidden": ariaHidden,
@@ -131,8 +133,8 @@ const resolvedFetchpriority = priority
       aria-hidden={ariaHidden}
       style={
         aspectRatio && layout !== "fixed" && !media
-          ? { aspectRatio: `${intrinsicWidth}/${intrinsicHeight}`, width: "100%", height: "auto" }
-          : undefined
+          ? `aspect-ratio: ${intrinsicWidth}/${intrinsicHeight}; width: 100%; height: auto;${style ? ` ${style}` : ""}`
+          : style
       }
       width={intrinsicWidth || undefined}
       height={intrinsicHeight || undefined}

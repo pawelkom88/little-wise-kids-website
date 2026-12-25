@@ -8,12 +8,18 @@ import PortableContent from "../components/content/PortableContent.astro";
 import Icon from "../components/icons/Icon.astro";
 import Button from "../components/ui/Button.astro";
 import { getParentsPage, getBusinessDetails } from "../utils/sanity";
+import { getHeroPreloadImage } from "../components/media/preload";
 import type { SeoConfig } from "../lib/seo/types";
-import heroBg from "../assets/images/nursery/little-wise-kids-hero-woodland-waterfall.jpg";
+import heroBg from "../assets/images/nursery/little-wise-kids-hero-autumn-pumpkin-patch.jpg";
 import "./parents-information.css";
 
 const parentsPage = await getParentsPage();
 const businessDetails = await getBusinessDetails();
+const heroPreload = await getHeroPreloadImage({
+  sanityImage: parentsPage.heroImage,
+  localImage: heroBg,
+  media: "(min-width: 48rem)",
+});
 
 const seo: SeoConfig = {
   title: "Parents' Info, Fees & Childcare Funding | Little Wise Kids",
@@ -23,7 +29,7 @@ const seo: SeoConfig = {
 };
 ---
 
-<BaseLayout seo={seo} businessDetails={businessDetails}>
+<BaseLayout seo={seo} businessDetails={businessDetails} preloadImage={heroPreload}>
   <article class="parents-page">
     <SubpageHero
       id="parents-page-title"
@@ -32,6 +38,8 @@ const seo: SeoConfig = {
       titleLineOne={parentsPage.heroTitleLineOne}
       titleLineTwo={parentsPage.heroTitleLineTwo}
       bgImage={heroBg}
+      sanityBgImage={parentsPage.heroImage}
+      bgPosition="center 35%"
     >
       <PortableContent value={parentsPage.heroParagraphs} />
     </SubpageHero>
