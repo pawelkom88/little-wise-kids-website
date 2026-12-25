@@ -92,9 +92,6 @@ if (validRef && image?.asset?._ref) {
   fallbackUrl = base.width(defaultWidth).url();
 }
 
-const aspectRatio =
-  intrinsicWidth && intrinsicHeight ? intrinsicWidth / intrinsicHeight : undefined;
-
 const defaultSizes =
   layout === "full-width"
     ? "100vw"
@@ -131,11 +128,7 @@ const resolvedFetchpriority = priority
       fetchpriority={resolvedFetchpriority}
       class={className}
       aria-hidden={ariaHidden}
-      style={
-        aspectRatio && layout !== "fixed" && !media
-          ? `aspect-ratio: ${intrinsicWidth}/${intrinsicHeight}; width: 100%; height: auto;${style ? ` ${style}` : ""}`
-          : style
-      }
+      style={style}
       width={intrinsicWidth || undefined}
       height={intrinsicHeight || undefined}
     />
