@@ -4,4 +4,4 @@ Allow: /
 Sitemap: https://littlewisekids.co.uk/sitemap-index.xml
 Agentmap: https://littlewisekids.co.uk/.well-known/ai-catalog.json
 
-Content-Signal: ai-train=no, search=yes, ai-input=no
+Content-Signal: ai-train=no, search=yes, ai-input=yes
