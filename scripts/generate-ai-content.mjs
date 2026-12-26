@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const distClientDir = path.resolve(__dirname, '../dist/client');
+const distDir = path.resolve(__dirname, '../dist');
 
-if (!fs.existsSync(distClientDir)) {
-  console.log(`Directory ${distClientDir} does not exist. Skipping AI content generation.`);
+if (!fs.existsSync(distDir)) {
+  console.log(`Directory ${distDir} does not exist. Skipping AI content generation.`);
   process.exit(0);
 }
 
@@ -69,7 +69,7 @@ function processDirectory(dir) {
       const mdContent = htmlToMarkdown(htmlContent);
       const txtContent = htmlToPlainText(htmlContent);
 
-      const baseName = entry.name === 'index.html' && dir === distClientDir
+      const baseName = entry.name === 'index.html' && dir === distDir
         ? 'index'
         : entry.name.replace(/\.html$/, '');
 
@@ -79,7 +79,7 @@ function processDirectory(dir) {
       fs.writeFileSync(mdPath, mdContent, 'utf-8');
       fs.writeFileSync(txtPath, txtContent, 'utf-8');
 
-      const relPath = path.relative(distClientDir, fullPath).replace(/\\/g, '/');
+      const relPath = path.relative(distDir, fullPath).replace(/\\/g, '/');
       const urlPath = relPath === 'index.html' ? '/' : `/${relPath.replace(/\.html$/, '')}`;
       const titleMatch = htmlContent.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       const title = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : urlPath;
@@ -97,10 +97,10 @@ function processDirectory(dir) {
   }
 }
 
-console.log('Generating AI markdown & text files from dist/client HTML output...');
-processDirectory(distClientDir);
+console.log('Generating AI markdown & text files from dist HTML output...');
+processDirectory(distDir);
 fs.writeFileSync(
-  path.join(distClientDir, 'search-index.json'),
+  path.join(distDir, 'search-index.json'),
   JSON.stringify(searchIndex),
   'utf-8'
 );

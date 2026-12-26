@@ -2,7 +2,6 @@ import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 import sanity from "@sanity/astro";
 import react from "@astrojs/react";
-import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
 
 const env = loadEnv(process.env.NODE_ENV || "production", process.cwd(), "");
@@ -15,10 +14,6 @@ export default defineConfig({
     inlineStylesheets: "always",
   },
   output: "static",
-  adapter: cloudflare({
-    imageService: "compile",
-    sessionResponse: false,
-  }),
   image: {
     responsiveStyles: true,
     service: {

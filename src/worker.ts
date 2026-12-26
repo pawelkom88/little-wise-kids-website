@@ -67,19 +67,57 @@ async function handleSearchRequest(
   url: URL,
   assets: AssetsBinding
 ): Promise<Response> {
-  const rawQuery = (url.searchParams.get("q") || "").trim();
+  const rawQuery = (url.searchParams.get("q") || "")
+    .replace(/[\r\n]+/g, " ")
+    .trim()
+    .slice(0, 200);
+  const safeDisplayQuery = rawQuery.replace(/"/g, "'");
   const terms = rawQuery
     .toLowerCase()
     .split(/\s+/)
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 12);
 
   const indexRes = await assets.fetch(
     new Request(new URL("/search-index.json", url.origin), { method: "GET" })
   );
 
+  if (!indexRes.ok) {
+    const errorBody =
+      "# Search temporarily unavailable\n\nThe search index is currently unavailable. Please retry shortly.\n";
+    const errorHeaders = new Headers({
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Retry-After": "60",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": "*",
+    });
+    applyStandardHeaders(errorHeaders, url.pathname);
+    return new Response(request.method === "HEAD" ? null : errorBody, {
+      status: 503,
+      headers: errorHeaders,
+    });
+  }
+
   let entries: SearchEntry[] = [];
-  if (indexRes.ok) {
-    entries = (await indexRes.json()) as SearchEntry[];
+  try {
+    const parsed = (await indexRes.json()) as unknown;
+    if (Array.isArray(parsed)) {
+      entries = parsed as SearchEntry[];
+    }
+  } catch {
+    const errorBody =
+      "# Search temporarily unavailable\n\nThe search index could not be parsed. Please retry shortly.\n";
+    const errorHeaders = new Headers({
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Retry-After": "60",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": "*",
+    });
+    applyStandardHeaders(errorHeaders, url.pathname);
+    return new Response(request.method === "HEAD" ? null : errorBody, {
+      status: 503,
+      headers: errorHeaders,
+    });
   }
 
   const scored = entries
@@ -103,8 +141,8 @@ async function handleSearchRequest(
   const lines: string[] = [
     "# Search results",
     "",
-    rawQuery
-      ? `Showing ${scored.length} result${scored.length === 1 ? "" : "s"} for "${rawQuery}".`
+    safeDisplayQuery
+      ? `Showing ${scored.length} result${scored.length === 1 ? "" : "s"} for "${safeDisplayQuery}".`
       : `Showing ${scored.length} pages from Little Wise Kids.`,
     "",
   ];

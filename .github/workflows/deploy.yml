@@ -40,4 +40,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: f5f7a459dda6bb174707e369bd5cd770
-          command: deploy --config wrangler.worker.jsonc
+          command: deploy

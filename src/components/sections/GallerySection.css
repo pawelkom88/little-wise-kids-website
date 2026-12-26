@@ -475,20 +475,18 @@ margin-inline: auto;
   }
 
   .lwk-gallery__controls {
+    justify-content: space-between;
     gap: var(--space-s);
     margin-top: var(--space-m);
   }
 
-  .lwk-gallery__dots--desktop {
+  .lwk-gallery__dots--desktop,
+  .lwk-gallery__dots--mobile {
     display: none;
   }
 
-  .lwk-gallery__dots--mobile {
-    display: flex;
-    flex-wrap: wrap;
+  .lwk-gallery__count {
     justify-content: center;
-    max-width: 100%;
-    gap: 0;
   }
 
   .lwk-gallery__dot {
